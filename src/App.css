@@ -1,0 +1,250 @@
+
+#root {
+  min-height: 100vh;
+}
+
+.casino {
+  min-height: 100vh;
+  padding-bottom: 100px;
+  background: #090909;
+}
+
+.header {
+  height: 75px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #292116;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.logo span,
+.welcome h1 span {
+  color: #d6ad55;
+}
+
+.profile {
+  background: #1b1915;
+  border: 1px solid #4c3b20;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  color: white;
+  font-size: 18px;
+}
+
+.main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 35px 22px;
+}
+
+.welcome {
+  text-align: center;
+  padding: 40px 10px;
+}
+
+.subtitle {
+  color: #d6ad55;
+  letter-spacing: 5px;
+  font-size: 11px;
+}
+
+.welcome h1 {
+  font-size: clamp(35px, 7vw, 65px);
+  margin: 15px 0;
+  letter-spacing: 4px;
+}
+
+.description {
+  color: #929292;
+  font-size: 14px;
+}
+
+.balance {
+  background: linear-gradient(110deg, #211b11, #14120e);
+  border: 1px solid #705426;
+  border-radius: 16px;
+  padding: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.balance p {
+  color: #b5a27b;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.balance h2 {
+  font-size: 27px;
+  margin: 10px 0 0;
+}
+
+.balance h2 span {
+  color: #d6ad55;
+  font-size: 13px;
+}
+
+.deposit {
+  background: linear-gradient(135deg, #f1d58b, #bd8731);
+  border: none;
+  border-radius: 8px;
+  padding: 13px 20px;
+  color: #17120a;
+  font-weight: 900;
+}
+
+.games {
+  margin-top: 50px;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.section-title h2 {
+  font-size: 21px;
+}
+
+.section-title span {
+  color: #d6ad55;
+  font-size: 11px;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.game-card {
+  background: #151515;
+  border: 1px solid #29231a;
+  border-radius: 12px;
+  padding: 10px;
+  transition: 0.2s;
+}
+
+.game-card:hover {
+  border-color: #bd913f;
+  transform: translateY(-4px);
+}
+
+.game-image {
+  height: 145px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 9px;
+  font-size: 55px;
+  background: radial-gradient(circle, #49351b, #17130e);
+}
+
+.gems {
+  background: radial-gradient(circle, #183f51, #10171b);
+}
+
+.lucky {
+  background: radial-gradient(circle, #214a29, #101810);
+}
+
+.gold {
+  background: radial-gradient(circle, #59421c, #17130e);
+}
+
+.game-card h3 {
+  font-size: 14px;
+}
+
+.game-card p {
+  color: #a58b56;
+  font-size: 10px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 75px;
+  background: #111;
+  border-top: 1px solid #342a1b;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #777;
+  font-size: 19px;
+}
+
+.nav-item span {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.nav-item.active {
+  color: #d6ad55;
+}
+
+@media (max-width: 650px) {
+  .game-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .game-image {
+    height: 125px;
+  }
+
+  .balance {
+    padding: 18px;
+  }
+
+  .balance h2 {
+    font-size: 21px;
+  }
+
+  .deposit {
+    padding: 11px;
+    font-size: 11px;
+  }
+}
+/* Desktop layout fix */
+.casino {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.main {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.game-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
