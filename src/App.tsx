@@ -425,7 +425,7 @@ function App() {
 
               <div className="slot-frame">
                 <iframe
-                  src="https://www.demoslot.com/embed/gates-of-olympus/?key=dsk_vhr4c57h7tmzk2g3qfffx3oz&lang=en"
+                  src="https://www.demoslot.com/embed/gates-of-olympus/?key=dsk_vhr4c57h7tmzk2g3qfffx3oz&lang=en&autoplay=1"
                   title="Gates of Olympus"
                   allow="fullscreen; autoplay"
                   allowFullScreen
