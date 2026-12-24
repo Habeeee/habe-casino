@@ -224,7 +224,7 @@ function App() {
 
             <img
               className="hero-image"
-              src="/hero.jpg"
+              src="/hero.png"
               alt=""
             />
 
