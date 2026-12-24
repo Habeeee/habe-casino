@@ -781,8 +781,8 @@ img {
   }
 
   .header {
-    position: relative;
-    top: auto;
+    position: sticky;
+    top: 0;
     height: 67px;
     padding:
       0 12px;
@@ -1135,5 +1135,640 @@ img {
 @media (max-width: 650px) {
   .profile-button {
     display: none;
+  }
+}
+/* =========================
+   VIP CLUB
+========================= */
+
+.vip-page {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  animation: vipFadeIn .3s ease;
+}
+
+.vip-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.vip-heading h1 {
+  margin: 5px 0 7px;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.vip-heading p {
+  margin: 0;
+  color: #999ba5;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.vip-heading-icon {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #574426;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #302719, #1b1a18);
+  color: var(--gold);
+}
+
+.vip-member-card {
+  position: relative;
+  overflow: hidden;
+  padding: 27px 29px 22px;
+  border: 1px solid #594629;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 90% 10%, rgba(205, 157, 66, .19), transparent 42%),
+    linear-gradient(115deg, #242017, #191a1e 65%);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .16);
+}
+
+.vip-member-card::after {
+  position: absolute;
+  content: '';
+  width: 220px;
+  height: 220px;
+  right: -75px;
+  bottom: -145px;
+  border: 1px solid rgba(222, 177, 91, .12);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 20px rgba(222, 177, 91, .025),
+    0 0 0 40px rgba(222, 177, 91, .02);
+  pointer-events: none;
+}
+
+.vip-member-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 32px;
+}
+
+.vip-card-label {
+  color: #c7a765;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.vip-member-top h2 {
+  margin: 9px 0 5px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+}
+
+.vip-member-top p {
+  margin: 0;
+  color: #a7a39a;
+  font-size: 11px;
+}
+
+.vip-crown {
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(230, 185, 93, .3);
+  border-radius: 50%;
+  background: rgba(224, 174, 78, .1);
+  color: #e9bd65;
+}
+
+.vip-progress-info,
+.vip-progress-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vip-progress-info {
+  margin-bottom: 11px;
+  color: #d0c8b8;
+  font-size: 11px;
+}
+
+.vip-progress-info strong {
+  color: var(--gold-light);
+  font-size: 12px;
+}
+
+.vip-progress-track {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #39352d;
+}
+
+.vip-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c18d35, #ffdf8a);
+}
+
+.vip-progress-footer {
+  margin-top: 10px;
+  color: #96938b;
+  font-size: 10px;
+}
+
+.vip-demo-note {
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, .09);
+  color: #a59b87;
+  font-size: 10px;
+}
+
+.vip-levels-section,
+.vip-benefits-section {
+  min-width: 0;
+}
+
+.vip-levels-section .section-heading,
+.vip-benefits-section .section-heading {
+  margin-bottom: 16px;
+}
+
+.vip-levels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.vip-level-card {
+  min-width: 0;
+  min-height: 175px;
+  padding: 17px;
+  border: 1px solid #303139;
+  border-radius: 11px;
+  background: #191b20;
+  transition:
+    transform .2s ease,
+    border-color .2s ease,
+    background .2s ease;
+}
+
+.vip-level-card.current {
+  border-color: #806333;
+  background: linear-gradient(145deg, #292419, #1b1b1e);
+}
+
+.vip-level-card:hover {
+  transform: translateY(-3px);
+  border-color: #806333;
+}
+
+.vip-level-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+
+.vip-level-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #3b3d45;
+  border-radius: 11px;
+  background: #24262d;
+  color: #a8aab3;
+}
+
+.vip-level-card.current .vip-level-icon {
+  border-color: #65502e;
+  background: #302719;
+  color: #eac36f;
+}
+
+.vip-level-status {
+  padding: 5px 8px;
+  border: 1px solid #66502d;
+  border-radius: 20px;
+  background: rgba(218, 172, 83, .1);
+  color: #e7bd69;
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vip-lock {
+  color: #686a74;
+}
+
+.vip-level-card h3 {
+  margin: 0 0 6px;
+  color: #eeeef0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.vip-level-card p {
+  min-height: 30px;
+  margin: 0;
+  color: #92949e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.vip-level-points {
+  margin-top: 15px;
+  color: #e4bc6b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.vip-level-points span {
+  color: #858791;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.vip-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.vip-benefit-card {
+  min-width: 0;
+  min-height: 91px;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid #2d2f36;
+  border-radius: 11px;
+  background: #191b20;
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.vip-benefit-card:hover {
+  transform: translateY(-2px);
+  border-color: #66502c;
+}
+
+.vip-benefit-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #51432b;
+  border-radius: 11px;
+  background: #282319;
+  color: #e5ba63;
+}
+
+.vip-benefit-card h3 {
+  margin: 0 0 5px;
+  color: #eeeef0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.vip-benefit-card p {
+  margin: 0;
+  color: #92949e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@keyframes vipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* VIP TABLET */
+
+@media (max-width: 1050px) {
+  .vip-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vip-benefits {
+    grid-template-columns: 1fr;
+  }
+
+  .vip-benefit-card {
+    min-height: 75px;
+  }
+}
+
+/* VIP MOBILE */
+
+@media (max-width: 650px) {
+  .vip-page {
+    gap: 23px;
+  }
+
+  .vip-heading h1 {
+    font-size: 25px;
+  }
+
+  .vip-heading p {
+    max-width: 250px;
+    font-size: 11px;
+  }
+
+  .vip-heading-icon {
+    width: 49px;
+    height: 49px;
+    border-radius: 13px;
+  }
+
+  .vip-heading-icon svg {
+    width: 24px;
+  }
+
+  .vip-member-card {
+    padding: 21px 18px 18px;
+    border-radius: 11px;
+  }
+
+  .vip-member-top {
+    margin-bottom: 27px;
+  }
+
+  .vip-member-top h2 {
+    font-size: 20px;
+  }
+
+  .vip-crown {
+    width: 51px;
+    height: 51px;
+  }
+
+  .vip-crown svg {
+    width: 28px;
+  }
+
+  .vip-levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .vip-level-card {
+    min-height: 165px;
+    padding: 13px;
+  }
+
+  .vip-level-top {
+    margin-bottom: 13px;
+  }
+
+  .vip-level-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .vip-level-card h3 {
+    font-size: 13px;
+  }
+
+  .vip-level-card p {
+    font-size: 9px;
+  }
+
+  .vip-benefit-card {
+    padding: 14px;
+  }
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 370px) {
+  .vip-heading h1 {
+    font-size: 22px;
+  }
+
+  .vip-level-card {
+    padding: 11px;
+  }
+
+  .vip-level-status {
+    padding: 4px 6px;
+    font-size: 7px;
+  }
+}
+/* HOME VIP PREVIEW */
+
+.home-vip-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 30px 0 38px;
+  padding: 26px 30px;
+  min-height: 155px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 169, 82, 0.24);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      circle at 8% 50%,
+      rgba(212, 169, 82, 0.16),
+      transparent 32%
+    ),
+    linear-gradient(110deg, #201b12, #171717 65%, #211b11);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.home-vip-card:hover {
+  border-color: rgba(212, 169, 82, 0.5);
+  transform: translateY(-2px);
+}
+
+.home-vip-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 62px;
+  height: 62px;
+  color: #e5bd69;
+  border: 1px solid rgba(212, 169, 82, 0.3);
+  border-radius: 16px;
+  background: rgba(212, 169, 82, 0.1);
+}
+
+.home-vip-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-vip-info h2 {
+  margin: 7px 0 5px;
+  color: #f5f0e5;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.home-vip-info p {
+  margin: 0 0 14px;
+  color: #a9a39a;
+  font-size: 13px;
+}
+
+.home-vip-progress {
+  width: 100%;
+  max-width: 330px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.home-vip-progress span {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a87932, #f0d18b);
+}
+
+.home-vip-info small {
+  display: block;
+  margin-top: 7px;
+  color: #77736c;
+  font-size: 11px;
+}
+
+.home-vip-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-shrink: 0;
+  min-height: 43px;
+  padding: 0 17px;
+  color: #e7c77f;
+  border: 1px solid rgba(212, 169, 82, 0.35);
+  border-radius: 10px;
+  background: rgba(212, 169, 82, 0.08);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.home-vip-button:hover {
+  color: #17130c;
+  border-color: #e3bd70;
+  background: #e3bd70;
+}
+
+.header-vip-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  color: #e4bf76;
+  border: 1px solid rgba(212, 169, 82, 0.3);
+  border-radius: 10px;
+  background: rgba(212, 169, 82, 0.08);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.header-vip-link:hover {
+  color: #17130c;
+  border-color: #e3bd70;
+  background: #e3bd70;
+}
+
+@media (max-width: 700px) {
+  .home-vip-card {
+    gap: 13px;
+    margin: 22px 0 30px;
+    padding: 18px 15px;
+    border-radius: 15px;
+  }
+
+  .home-vip-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+  }
+
+  .home-vip-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .home-vip-info h2 {
+    font-size: 16px;
+  }
+
+  .home-vip-info p {
+    font-size: 11px;
+  }
+
+  .home-vip-button {
+    min-height: 37px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .home-vip-button svg {
+    width: 14px;
+  }
+
+  .header-vip-link {
+    min-height: 36px;
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .header-vip-link svg {
+    width: 15px;
+  }
+}
+
+@media (max-width: 420px) {
+  .home-vip-card {
+    flex-wrap: wrap;
+  }
+
+  .home-vip-info {
+    flex: 1;
+  }
+
+  .home-vip-button {
+    width: 100%;
   }
 }

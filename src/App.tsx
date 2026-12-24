@@ -1,9 +1,9 @@
-
 import { useState } from 'react'
 import {
   Home,
   Gamepad2,
   Gift,
+  Crown,
   Trophy,
   UserRound,
   Settings,
@@ -14,6 +14,12 @@ import {
   ArrowRight,
   Wallet,
   Sparkles,
+  ShieldCheck,
+  Headphones,
+  Star,
+  Gem,
+  Award,
+  LockKeyhole,
 } from 'lucide-react'
 
 import './App.css'
@@ -45,6 +51,7 @@ const navigation = [
   { name: 'Home', icon: Home },
   { name: 'Games', icon: Gamepad2 },
   { name: 'Bonuses', icon: Gift },
+  { name: 'VIP Club', icon: Crown },
   { name: 'Tournaments', icon: Trophy },
 ]
 
@@ -52,6 +59,174 @@ const accountNavigation = [
   { name: 'Profile', icon: UserRound },
   { name: 'Settings', icon: Settings },
 ]
+
+const vipLevels = [
+  {
+    name: 'Bronze',
+    points: '0–999',
+    description: 'Your VIP journey starts here',
+    icon: ShieldCheck,
+    status: 'CURRENT LEVEL',
+  },
+  {
+    name: 'Silver',
+    points: '1,000–4,999',
+    description: 'Unlock a new level of rewards',
+    icon: Star,
+    status: 'LOCKED',
+  },
+  {
+    name: 'Gold',
+    points: '5,000–14,999',
+    description: 'Enjoy exclusive VIP privileges',
+    icon: Award,
+    status: 'LOCKED',
+  },
+  {
+    name: 'Platinum',
+    points: '15,000+',
+    description: 'The ultimate VIP experience',
+    icon: Gem,
+    status: 'LOCKED',
+  },
+]
+
+function VipClub() {
+  return (
+    <div className="vip-page">
+
+      <div className="vip-heading">
+        <div>
+          <span className="section-subtitle">EXCLUSIVE EXPERIENCE</span>
+          <h1>VIP Club</h1>
+          <p>More rewards. More privileges. More excitement.</p>
+        </div>
+
+        <div className="vip-heading-icon">
+          <Crown size={30} />
+        </div>
+      </div>
+
+      <section className="vip-member-card">
+        <div className="vip-member-top">
+          <div>
+            <span className="vip-card-label">YOUR MEMBERSHIP</span>
+            <h2>Bronze Member</h2>
+            <p>Welcome to the HABE CASINO VIP Club</p>
+          </div>
+
+          <div className="vip-crown">
+            <Crown size={35} />
+          </div>
+        </div>
+
+        <div className="vip-progress-info">
+          <span>Progress to Silver</span>
+          <strong>0%</strong>
+        </div>
+
+        <div className="vip-progress-track">
+          <div className="vip-progress-fill" />
+        </div>
+
+        <div className="vip-progress-footer">
+          <span>0 VIP points</span>
+          <span>1,000 points needed</span>
+        </div>
+
+        <div className="vip-demo-note">
+          VIP levels and progress are currently a preview.
+        </div>
+      </section>
+
+      <section className="vip-levels-section">
+        <div className="section-heading">
+          <div>
+            <span className="section-subtitle">YOUR JOURNEY</span>
+            <h2>VIP Levels</h2>
+          </div>
+        </div>
+
+        <div className="vip-levels">
+          {vipLevels.map((level, index) => {
+            const Icon = level.icon
+            const isCurrent = index === 0
+
+            return (
+              <div
+                className={`vip-level-card ${isCurrent ? 'current' : 'locked'}`}
+                key={level.name}
+              >
+                <div className="vip-level-top">
+                  <div className="vip-level-icon">
+                    <Icon size={25} />
+                  </div>
+
+                  {isCurrent ? (
+                    <span className="vip-level-status">
+                      {level.status}
+                    </span>
+                  ) : (
+                    <LockKeyhole size={16} className="vip-lock" />
+                  )}
+                </div>
+
+                <h3>{level.name}</h3>
+                <p>{level.description}</p>
+
+                <div className="vip-level-points">
+                  {level.points} <span>VIP points</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="vip-benefits-section">
+        <div className="section-heading">
+          <div>
+            <span className="section-subtitle">SPECIAL PRIVILEGES</span>
+            <h2>VIP Benefits</h2>
+          </div>
+        </div>
+
+        <div className="vip-benefits">
+          <div className="vip-benefit-card">
+            <div className="vip-benefit-icon">
+              <Gift size={22} />
+            </div>
+            <div>
+              <h3>Exclusive Bonuses</h3>
+              <p>Special rewards for VIP members.</p>
+            </div>
+          </div>
+
+          <div className="vip-benefit-card">
+            <div className="vip-benefit-icon">
+              <Headphones size={22} />
+            </div>
+            <div>
+              <h3>Priority Support</h3>
+              <p>Get dedicated assistance.</p>
+            </div>
+          </div>
+
+          <div className="vip-benefit-card">
+            <div className="vip-benefit-icon">
+              <Crown size={22} />
+            </div>
+            <div>
+              <h3>VIP Rewards</h3>
+              <p>Access special member rewards.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  )
+}
 
 function App() {
   const [activePage, setActivePage] = useState('Home')
@@ -62,10 +237,10 @@ function App() {
     setActivePage(page)
     setMobileMenuOpen(false)
 
-    if (page !== 'Home') {
-      setNotice(`${page} — раздел находится в разработке`)
-    } else {
+    if (page === 'Home' || page === 'VIP Club') {
       setNotice('')
+    } else {
+      setNotice(`${page} — раздел находится в разработке`)
     }
   }
 
@@ -91,6 +266,8 @@ function App() {
     </>
   )
 
+  const isVipPage = activePage === 'VIP Club'
+
   return (
     <div className="casino">
 
@@ -106,6 +283,7 @@ function App() {
 
         <div className="sidebar-content">
           <p className="menu-label">MENU</p>
+
           <nav className="side-menu">
             {renderNavigation(navigation)}
           </nav>
@@ -113,6 +291,7 @@ function App() {
           <div className="menu-divider" />
 
           <p className="menu-label">ACCOUNT</p>
+
           <nav className="side-menu">
             {renderNavigation(accountNavigation)}
           </nav>
@@ -153,6 +332,7 @@ function App() {
             </div>
 
             <p className="menu-label">MENU</p>
+
             <nav className="side-menu">
               {renderNavigation(navigation)}
             </nav>
@@ -160,6 +340,7 @@ function App() {
             <div className="menu-divider" />
 
             <p className="menu-label">ACCOUNT</p>
+
             <nav className="side-menu">
               {renderNavigation(accountNavigation)}
             </nav>
@@ -186,6 +367,14 @@ function App() {
           </div>
 
           <div className="header-actions">
+
+            <button
+  className="header-vip-link"
+  onClick={() => selectPage('VIP Club')}
+>
+  <Crown size={17} />
+  <span>Bronze</span>
+</button>
 
             <button
               className="balance-pill"
@@ -218,95 +407,131 @@ function App() {
 
         <main className="main">
 
-          {/* HERO BANNER */}
+          {isVipPage ? (
+            <VipClub />
+          ) : (
+            <>
 
-          <section className="hero">
+              {/* HERO BANNER */}
 
-            <img
-              className="hero-image"
-              src="/hero.png"
-              alt=""
-            />
+              <section className="hero">
 
-            <div className="hero-content">
-              <span className="hero-label">
-                WELCOME TO
-              </span>
+                <img
+                  className="hero-image"
+                  src="/hero.png"
+                  alt=""
+                />
 
-              <h1>
-                HABE <span>CASINO</span>
-              </h1>
+                <div className="hero-content">
+                  <span className="hero-label">
+                    WELCOME TO
+                  </span>
 
-              <p>
-                Your next level of entertainment
-              </p>
+                  <h1>
+                    HABE <span>CASINO</span>
+                  </h1>
 
-              <button
-                className="play-button"
-                onClick={() => selectPage('Games')}
-              >
-                Explore Games
-                <ArrowRight size={17} />
-              </button>
-            </div>
+                  <p>
+                    Your next level of entertainment
+                  </p>
 
-          </section>
+                  <button
+                    className="play-button"
+                    onClick={() => selectPage('Games')}
+                  >
+                    Explore Games
+                    <ArrowRight size={17} />
+                  </button>
+                </div>
 
-          {/* GAMES */}
+              </section>
 
-          <section className="games-section">
+              {/* VIP PREVIEW */}
+              <section className="home-vip-card">
+                <div className="home-vip-icon">
+                  <Crown size={25} />
+                </div>
 
-            <div className="section-heading">
-              <div>
-                <span className="section-subtitle">
-                  DISCOVER
-                </span>
-                <h2>Popular Games</h2>
-              </div>
+                <div className="home-vip-info">
+                  <span className="section-subtitle">HABE VIP CLUB</span>
+                  <h2>Ваш уровень: Bronze</h2>
+                  <p>Откройте новые возможности VIP-клуба</p>
 
-              <button
-                className="view-all"
-                onClick={() => selectPage('Games')}
-              >
-                View All
-                <ArrowRight size={17} />
-              </button>
-            </div>
+                  <div className="home-vip-progress">
+                    <span />
+                  </div>
+                  <small>Прогресс до следующего уровня</small>
+                </div>
 
-            <div className="game-grid">
-
-              {games.map((game) => (
                 <button
-                  className="game-card"
-                  key={game.name}
-                  onClick={() =>
-                    showNotice(`${game.name} — скоро появится`)
-                  }
+                  className="home-vip-button"
+                  onClick={() => selectPage('VIP Club')}
                 >
-                  <div className="game-art">
-                    <img
-                      src={game.image}
-                      alt={game.name}
-                      loading="lazy"
-                    />
-
-                    <div className="game-art-gradient" />
-
-                    <span className="game-category">
-                      {game.category}
-                    </span>
-                  </div>
-
-                  <div className="game-details">
-                    <h3>{game.name}</h3>
-                    <ArrowRight size={16} className="game-arrow" />
-                  </div>
+                  Подробнее
+                  <ArrowRight size={16} />
                 </button>
-              ))}
+              </section>
 
-            </div>
+              {/* GAMES */}
+              <section className="games-section">
 
-          </section>
+                <div className="section-heading">
+                  <div>
+                    <span className="section-subtitle">
+                      DISCOVER
+                    </span>
+                    <h2>Popular Games</h2>
+                  </div>
+
+                  <button
+                    className="view-all"
+                    onClick={() => selectPage('Games')}
+                  >
+                    View All
+                    <ArrowRight size={17} />
+                  </button>
+                </div>
+
+                <div className="game-grid">
+
+                  {games.map((game) => (
+                    <button
+                      className="game-card"
+                      key={game.name}
+                      onClick={() =>
+                        showNotice(`${game.name} — скоро появится`)
+                      }
+                    >
+                      <div className="game-art">
+                        <img
+                          src={game.image}
+                          alt={game.name}
+                          loading="lazy"
+                        />
+
+                        <div className="game-art-gradient" />
+
+                        <span className="game-category">
+                          {game.category}
+                        </span>
+                      </div>
+
+                      <div className="game-details">
+                        <h3>{game.name}</h3>
+                        <ArrowRight
+                          size={16}
+                          className="game-arrow"
+                        />
+                      </div>
+                    </button>
+                  ))}
+
+                </div>
+
+              </section>
+
+            </>
+          )}
 
         </main>
 
@@ -317,6 +542,7 @@ function App() {
             { name: 'Home', icon: Home },
             { name: 'Games', icon: Gamepad2 },
             { name: 'Bonuses', icon: Gift },
+            { name: 'VIP Club', icon: Crown },
             { name: 'Profile', icon: UserRound },
           ].map(({ name, icon: Icon }) => (
             <button
@@ -327,7 +553,7 @@ function App() {
               onClick={() => selectPage(name)}
             >
               <Icon size={21} strokeWidth={1.8} />
-              <span>{name}</span>
+              <span>{name === 'VIP Club' ? 'VIP' : name}</span>
             </button>
           ))}
         </nav>
