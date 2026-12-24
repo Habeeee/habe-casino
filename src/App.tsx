@@ -230,6 +230,7 @@ function VipClub() {
 
 function App() {
   const [activePage, setActivePage] = useState('Home')
+  const [activeGame, setActiveGame] = useState<string | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
 
@@ -407,7 +408,44 @@ function App() {
 
         <main className="main">
 
-          {isVipPage ? (
+          {activeGame === 'Gates of Olympus' ? (
+            <section className="slot-page">
+              <div className="slot-heading">
+                <button
+                  className="slot-back-button"
+                  onClick={() => setActiveGame(null)}
+                >
+                  ← Back to Games
+                </button>
+
+                <span className="section-subtitle">PRAGMATIC PLAY</span>
+                <h1>Gates of Olympus</h1>
+                <p>Free Demo · Virtual Credits</p>
+              </div>
+
+              <div className="slot-frame">
+                <iframe
+                  src="https://www.demoslot.com/embed/gates-of-olympus/?key=dsk_vhr4c57h7tmzk2g3qfffx3oz&lang=en"
+                  title="Gates of Olympus"
+                  allow="fullscreen; autoplay"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+
+              <p className="slot-credit">
+                Free demo by{' '}
+                <a
+                  href="https://www.demoslot.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  DemoSlot
+                </a>
+              </p>
+            </section>
+          ) : isVipPage ? (
             <VipClub />
           ) : (
             <>
@@ -454,20 +492,21 @@ function App() {
 
                 <div className="home-vip-info">
                   <span className="section-subtitle">HABE VIP CLUB</span>
-                  <h2>Ваш уровень: Bronze</h2>
-                  <p>Откройте новые возможности VIP-клуба</p>
+                  <h2>Your Level: Bronze</h2>
+                  <p>Unlock exclusive VIP rewards and benefits</p>
 
                   <div className="home-vip-progress">
                     <span />
                   </div>
-                  <small>Прогресс до следующего уровня</small>
+
+                  <small>Progress to the next level</small>
                 </div>
 
                 <button
                   className="home-vip-button"
                   onClick={() => selectPage('VIP Club')}
                 >
-                  Подробнее
+                  Explore VIP
                   <ArrowRight size={16} />
                 </button>
               </section>
@@ -498,9 +537,14 @@ function App() {
                     <button
                       className="game-card"
                       key={game.name}
-                      onClick={() =>
-                        showNotice(`${game.name} — скоро появится`)
-                      }
+                      onClick={() => {
+                        if (game.name === 'Gates of Olympus') {
+                          setActiveGame('Gates of Olympus')
+                          setNotice('')
+                        } else {
+                          showNotice(`${game.name} — coming soon`)
+                        }
+                      }}
                     >
                       <div className="game-art">
                         <img

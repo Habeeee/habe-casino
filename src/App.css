@@ -1772,3 +1772,130 @@ img {
     width: 100%;
   }
 }
+/* SLOT PAGE */
+
+.slot-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 0 40px;
+}
+
+.slot-heading {
+  margin-bottom: 24px;
+}
+
+.slot-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #c8c8c8;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.slot-back-button:hover {
+  border-color: #d6a84b;
+  background: rgba(214, 168, 75, 0.1);
+  color: #f0c875;
+  transform: translateY(-1px);
+}
+
+.slot-heading .section-subtitle {
+  display: block;
+  margin-bottom: 10px;
+  color: #d6a84b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.slot-heading h1 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 800;
+}
+
+.slot-heading p {
+  margin: 0;
+  color: #929292;
+  font-size: 14px;
+}
+
+.slot-frame {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(214, 168, 75, 0.25);
+  border-radius: 16px;
+  background: #080808;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.slot-frame iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 500px;
+  border: 0;
+}
+
+.slot-credit {
+  margin-top: 14px;
+  color: #777;
+  font-size: 12px;
+  text-align: right;
+}
+
+.slot-credit a {
+  color: #d6a84b;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.slot-credit a:hover {
+  color: #f0c875;
+  text-decoration: underline;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .slot-page {
+    padding: 16px 0 100px;
+  }
+
+  .slot-heading {
+    margin-bottom: 18px;
+  }
+
+  .slot-back-button {
+    margin-bottom: 22px;
+  }
+
+  .slot-frame {
+    border-radius: 10px;
+  }
+
+  .slot-frame iframe {
+    min-height: 420px;
+    aspect-ratio: 3 / 4;
+  }
+
+  .slot-credit {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .slot-frame iframe {
+    min-height: 480px;
+  }
+}
