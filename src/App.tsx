@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+
+import { useEffect, useMemo, useState } from 'react'
 import {
   Home,
   Gamepad2,
@@ -26,15 +27,49 @@ import {
   Network,
   AlertCircle,
   QrCode,
+  Search,
+  Heart,
+  SlidersHorizontal,
+  Clock,
 } from 'lucide-react'
 
 import './App.css'
 
-const games = [
-  { name: 'Sweet Bonanza', category: 'SLOTS', image: '/games/sweet-bonanza.jpg' },
-  { name: 'Gates of Olympus', category: 'SLOTS', image: '/games/gates-of-olympus.jpg' },
-  { name: 'The Dog House', category: 'SLOTS', image: '/games/the-dog-house.jpg' },
-  { name: 'Plinko', category: 'ARCADE', image: '/games/plinko.jpg' },
+type Currency = 'BTC' | 'ETH' | 'SOL' | 'USDT' | 'XRP'
+
+type Game = {
+  name: string
+  category: 'SLOTS'
+  image: string
+  provider: string
+  popular?: boolean
+  isNew?: boolean
+  playable?: boolean
+}
+
+const games: Game[] = [
+  {
+    name: 'Sweet Bonanza',
+    category: 'SLOTS',
+    image: '/games/sweet-bonanza.jpg',
+    provider: 'Pragmatic Play',
+    popular: true,
+  },
+  {
+    name: 'Gates of Olympus',
+    category: 'SLOTS',
+    image: '/games/gates-of-olympus.jpg',
+    provider: 'Pragmatic Play',
+    popular: true,
+    playable: true,
+  },
+  {
+    name: 'The Dog House',
+    category: 'SLOTS',
+    image: '/games/the-dog-house.jpg',
+    provider: 'Pragmatic Play',
+    popular: true,
+  },
 ]
 
 const navigation = [
@@ -77,8 +112,6 @@ const vipLevels = [
   },
 ]
 
-type Currency = 'BTC' | 'ETH' | 'SOL' | 'USDT' | 'XRP'
-
 const currencyOptions: { code: Currency; name: string }[] = [
   { code: 'BTC', name: 'Bitcoin' },
   { code: 'ETH', name: 'Ethereum' },
@@ -103,9 +136,6 @@ const networks: Record<Currency, string[]> = {
   XRP: ['XRP Ledger'],
 }
 
-// Демонстрационные адреса для пополнения.
-// Перед запуском реальных платежей их необходимо заменить
-// на адреса подключённого криптовалютного платёжного сервиса.
 const depositAddresses: Record<Currency, Record<string, string>> = {
   BTC: {
     Bitcoin: 'bc1qdemo8habe7casino9deposit000000000000',
@@ -165,6 +195,738 @@ function formatCrypto(amount: number) {
     maximumFractionDigits: 8,
   })
 }
+
+/* =========================
+   GAMES CATALOG
+========================= */
+
+function GamesPage({
+  onOpenGame,
+  favorites,
+  onToggleFavorite,
+}: {
+  onOpenGame: (game: Game) => void
+  favorites: string[]
+  onToggleFavorite: (gameName: string) => void
+}) {
+  const [activeCategory, setActiveCategory] = useState('All Slots')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedProvider, setSelectedProvider] = useState('All Providers')
+
+  const categories = ['All Slots', 'Popular', 'New Games', 'Favorites']
+
+  const providers = useMemo(
+    () => ['All Providers', ...Array.from(new Set(games.map((game) => game.provider)))],
+    [],
+  )
+
+  const filteredGames = useMemo(() => {
+    return games.filter((game) => {
+      const matchesSearch = game.name
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase().trim())
+
+      const matchesProvider =
+        selectedProvider === 'All Providers' ||
+        game.provider === selectedProvider
+
+      let matchesCategory = true
+
+      if (activeCategory === 'Popular') {
+        matchesCategory = Boolean(game.popular)
+      }
+
+      if (activeCategory === 'New Games') {
+        matchesCategory = Boolean(game.isNew)
+      }
+
+      if (activeCategory === 'Favorites') {
+        matchesCategory = favorites.includes(game.name)
+      }
+
+      return matchesSearch && matchesProvider && matchesCategory
+    })
+  }, [activeCategory, searchQuery, selectedProvider, favorites])
+
+  return (
+    <div className="games-page">
+      <style>{`
+        .games-page {
+          width: 100%;
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 24px 0 45px;
+        }
+
+        .games-page-heading {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 20px;
+          margin-bottom: 28px;
+        }
+
+        .games-page-heading h1 {
+          margin: 7px 0 8px;
+          color: #f5f5f5;
+          font-size: clamp(27px, 4vw, 35px);
+          font-weight: 800;
+          letter-spacing: -1px;
+        }
+
+        .games-page-heading p {
+          margin: 0;
+          color: #92949e;
+          font-size: 13px;
+        }
+
+        .games-heading-icon {
+          width: 55px;
+          height: 55px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          color: #e8b94f;
+          background: rgba(232, 185, 79, 0.1);
+          border: 1px solid rgba(232, 185, 79, 0.17);
+          border-radius: 15px;
+        }
+
+        .games-toolbar {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 22px;
+        }
+
+        .games-search {
+          position: relative;
+          flex: 1;
+          min-width: 0;
+        }
+
+        .games-search svg {
+          position: absolute;
+          top: 50%;
+          left: 15px;
+          transform: translateY(-50%);
+          color: #777984;
+          pointer-events: none;
+        }
+
+        .games-search input {
+          width: 100%;
+          height: 47px;
+          padding: 0 15px 0 44px;
+          color: #f5f5f5;
+          background: #181a20;
+          border: 1px solid #292b32;
+          border-radius: 11px;
+          outline: none;
+          font-family: inherit;
+          font-size: 13px;
+          transition: border-color 0.2s;
+        }
+
+        .games-search input:focus {
+          border-color: #e8b94f;
+        }
+
+        .games-search input::placeholder {
+          color: #777984;
+        }
+
+        .games-provider-select {
+          width: 190px;
+          height: 47px;
+          padding: 0 13px;
+          color: #e5e5e8;
+          background: #181a20;
+          border: 1px solid #292b32;
+          border-radius: 11px;
+          outline: none;
+          font-family: inherit;
+          font-size: 12px;
+          cursor: pointer;
+        }
+
+        .games-provider-select:focus {
+          border-color: #e8b94f;
+        }
+
+        .games-categories {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          margin-bottom: 25px;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+
+        .games-categories::-webkit-scrollbar {
+          display: none;
+        }
+
+        .games-category-button {
+          min-height: 39px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          padding: 0 16px;
+          color: #92949e;
+          background: #181a20;
+          border: 1px solid #292b32;
+          border-radius: 9px;
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          white-space: nowrap;
+          cursor: pointer;
+          transition: 0.2s;
+        }
+
+        .games-category-button:hover {
+          color: #f5f5f5;
+          border-color: #55565d;
+        }
+
+        .games-category-button.active {
+          color: #171717;
+          background: #e8b94f;
+          border-color: #e8b94f;
+        }
+
+        .games-results-heading {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-bottom: 16px;
+        }
+
+        .games-results-heading h2 {
+          margin: 0;
+          color: #f5f5f5;
+          font-size: 17px;
+          font-weight: 800;
+        }
+
+        .games-results-count {
+          color: #777984;
+          font-size: 11px;
+        }
+
+        .games-catalog-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 19px;
+        }
+
+        .games-catalog-card {
+          position: relative;
+          min-width: 0;
+          padding: 0;
+          overflow: hidden;
+          text-align: left;
+          background: #181a20;
+          border: 1px solid #292b32;
+          border-radius: 13px;
+          cursor: pointer;
+          transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .games-catalog-card:hover {
+          transform: translateY(-5px);
+          border-color: rgba(232, 185, 79, 0.65);
+          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+        }
+
+        .games-catalog-art {
+          position: relative;
+          width: 100%;
+          aspect-ratio: 1 / 1;
+          overflow: hidden;
+          background: #111216;
+        }
+
+        .games-catalog-art img {
+          width: 100%;
+          height: 100%;
+          display: block;
+          object-fit: cover;
+          transition: transform 0.35s ease;
+        }
+
+        .games-catalog-card:hover .games-catalog-art img {
+          transform: scale(1.07);
+        }
+
+        .games-catalog-gradient {
+          position: absolute;
+          inset: 35% 0 0;
+          background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+          pointer-events: none;
+        }
+
+        .games-catalog-tag {
+          position: absolute;
+          top: 11px;
+          left: 11px;
+          padding: 6px 9px;
+          color: #171717;
+          background: #e8b94f;
+          border-radius: 6px;
+          font-size: 9px;
+          font-weight: 900;
+          letter-spacing: 0.5px;
+        }
+
+        .games-favorite-button {
+          position: absolute;
+          top: 9px;
+          right: 9px;
+          z-index: 2;
+          width: 34px;
+          height: 34px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #fff;
+          background: rgba(12, 13, 16, 0.72);
+          border: 1px solid rgba(255, 255, 255, 0.13);
+          border-radius: 9px;
+          cursor: pointer;
+          transition: 0.2s;
+        }
+
+        .games-favorite-button:hover,
+        .games-favorite-button.active {
+          color: #e8b94f;
+          background: rgba(12, 13, 16, 0.92);
+        }
+
+        .games-catalog-info {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          padding: 13px 13px 14px;
+        }
+
+        .games-catalog-info > div {
+          min-width: 0;
+        }
+
+        .games-catalog-info h3 {
+          margin: 0 0 5px;
+          overflow: hidden;
+          color: #f5f5f5;
+          font-size: 13px;
+          font-weight: 800;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .games-catalog-provider {
+          color: #92949e;
+          font-size: 10px;
+        }
+
+        .games-catalog-arrow {
+          flex-shrink: 0;
+          color: #e8b94f;
+          transition: transform 0.2s;
+        }
+
+        .games-catalog-card:hover .games-catalog-arrow {
+          transform: translateX(3px);
+        }
+
+        .games-empty-state {
+          grid-column: 1 / -1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          min-height: 230px;
+          padding: 30px;
+          color: #92949e;
+          background: #181a20;
+          border: 1px solid #292b32;
+          border-radius: 13px;
+          text-align: center;
+        }
+
+        .games-empty-state svg {
+          margin-bottom: 13px;
+          color: #e8b94f;
+        }
+
+        .games-empty-state h3 {
+          margin: 0 0 7px;
+          color: #f5f5f5;
+          font-size: 16px;
+        }
+
+        .games-empty-state p {
+          margin: 0;
+          font-size: 12px;
+        }
+
+        .game-detail-page {
+          width: 100%;
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 24px 0 45px;
+        }
+
+        .game-detail-top {
+          margin-bottom: 23px;
+        }
+
+        .game-detail-back {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 25px;
+          padding: 10px 15px;
+          color: #e8b94f;
+          background: rgba(232, 185, 79, 0.08);
+          border: 1px solid rgba(232, 185, 79, 0.2);
+          border-radius: 9px;
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: 0.2s;
+        }
+
+        .game-detail-back:hover {
+          background: rgba(232, 185, 79, 0.15);
+        }
+
+        .game-detail-title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 15px;
+        }
+
+        .game-detail-title h1 {
+          margin: 7px 0 7px;
+          color: #f5f5f5;
+          font-size: clamp(25px, 4vw, 34px);
+          font-weight: 800;
+          letter-spacing: -0.8px;
+        }
+
+        .game-detail-title p {
+          margin: 0;
+          color: #92949e;
+          font-size: 12px;
+        }
+
+        .game-detail-provider {
+          padding: 8px 12px;
+          color: #e8b94f;
+          background: rgba(232, 185, 79, 0.09);
+          border: 1px solid rgba(232, 185, 79, 0.18);
+          border-radius: 8px;
+          font-size: 10px;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+
+        .game-detail-frame {
+          width: 100%;
+          overflow: hidden;
+          background: #08090b;
+          border: 1px solid #292b32;
+          border-radius: 13px;
+        }
+
+        .game-detail-frame iframe {
+          width: 100%;
+          aspect-ratio: 16 / 9;
+          display: block;
+          border: 0;
+        }
+
+        .game-coming-soon {
+          min-height: 420px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 35px 20px;
+          text-align: center;
+          background: radial-gradient(circle at center, rgba(232, 185, 79, 0.08), transparent 55%), #111216;
+          border: 1px solid #292b32;
+          border-radius: 13px;
+        }
+
+        .game-coming-soon-icon {
+          width: 72px;
+          height: 72px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 20px;
+          color: #e8b94f;
+          background: rgba(232, 185, 79, 0.1);
+          border: 1px solid rgba(232, 185, 79, 0.2);
+          border-radius: 20px;
+        }
+
+        .game-coming-soon h2 {
+          margin: 0 0 10px;
+          color: #f5f5f5;
+          font-size: 24px;
+          font-weight: 800;
+        }
+
+        .game-coming-soon p {
+          max-width: 390px;
+          margin: 0;
+          color: #92949e;
+          font-size: 13px;
+          line-height: 1.7;
+        }
+
+        .game-coming-soon-label {
+          margin-top: 22px;
+          padding: 8px 13px;
+          color: #e8b94f;
+          background: rgba(232, 185, 79, 0.09);
+          border: 1px solid rgba(232, 185, 79, 0.2);
+          border-radius: 7px;
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: 0.8px;
+        }
+
+        @media (max-width: 1000px) {
+          .games-catalog-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+          }
+        }
+
+        @media (max-width: 650px) {
+          .games-page,
+          .game-detail-page {
+            padding-top: 17px;
+          }
+
+          .games-page-heading {
+            margin-bottom: 21px;
+          }
+
+          .games-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+          }
+
+          .games-provider-select {
+            width: 100%;
+          }
+
+          .games-categories {
+            margin-right: -4px;
+            padding-bottom: 3px;
+          }
+
+          .games-catalog-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+          }
+
+          .games-catalog-info {
+            padding: 11px 10px 12px;
+          }
+
+          .games-catalog-info h3 {
+            font-size: 11px;
+          }
+
+          .games-catalog-provider {
+            font-size: 9px;
+          }
+
+          .games-catalog-tag {
+            top: 8px;
+            left: 8px;
+            padding: 5px 7px;
+            font-size: 8px;
+          }
+
+          .games-favorite-button {
+            top: 7px;
+            right: 7px;
+            width: 30px;
+            height: 30px;
+          }
+
+          .game-detail-title {
+            align-items: flex-start;
+            flex-direction: column;
+          }
+
+          .game-detail-frame iframe {
+            aspect-ratio: 3 / 4;
+          }
+
+          .game-coming-soon {
+            min-height: 330px;
+          }
+
+          .game-coming-soon h2 {
+            font-size: 21px;
+          }
+        }
+      `}</style>
+
+      <div className="games-page-heading">
+        <div>
+          <span className="section-subtitle">DISCOVER YOUR NEXT FAVORITE</span>
+          <h1>All Games</h1>
+          <p>Explore our collection of exciting slot games.</p>
+        </div>
+        <div className="games-heading-icon">
+          <Gamepad2 size={28} />
+        </div>
+      </div>
+
+      <div className="games-toolbar">
+        <div className="games-search">
+          <Search size={18} />
+          <input
+            type="text"
+            placeholder="Search games..."
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+        </div>
+
+        <select
+          className="games-provider-select"
+          value={selectedProvider}
+          onChange={(event) => setSelectedProvider(event.target.value)}
+          aria-label="Filter by provider"
+        >
+          {providers.map((provider) => (
+            <option key={provider} value={provider}>
+              {provider}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="games-categories">
+        {categories.map((category) => (
+          <button
+            type="button"
+            key={category}
+            className={`games-category-button ${
+              activeCategory === category ? 'active' : ''
+            }`}
+            onClick={() => setActiveCategory(category)}
+          >
+            {category === 'Favorites' && <Heart size={14} />}
+            {category === 'All Slots' && <Gamepad2 size={14} />}
+            {category === 'Popular' && <TrendingUp size={14} />}
+            {category === 'New Games' && <Clock size={14} />}
+            {category}
+          </button>
+        ))}
+      </div>
+
+      <div className="games-results-heading">
+        <h2>
+          {activeCategory === 'All Slots'
+            ? 'All Slots'
+            : activeCategory}
+        </h2>
+        <span className="games-results-count">
+          {filteredGames.length} {filteredGames.length === 1 ? 'game' : 'games'}
+        </span>
+      </div>
+
+      <div className="games-catalog-grid">
+        {filteredGames.length > 0 ? (
+          filteredGames.map((game) => {
+            const isFavorite = favorites.includes(game.name)
+
+            return (
+              <button
+                type="button"
+                className="games-catalog-card"
+                key={game.name}
+                onClick={() => onOpenGame(game)}
+              >
+                <div className="games-catalog-art">
+                  <img src={game.image} alt={game.name} loading="lazy" />
+                  <div className="games-catalog-gradient" />
+
+                  {game.popular && (
+                    <span className="games-catalog-tag">POPULAR</span>
+                  )}
+
+                  <button
+                    type="button"
+                    className={`games-favorite-button ${
+                      isFavorite ? 'active' : ''
+                    }`}
+                    aria-label={
+                      isFavorite
+                        ? `Remove ${game.name} from favorites`
+                        : `Add ${game.name} to favorites`
+                    }
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      onToggleFavorite(game.name)
+                    }}
+                  >
+                    <Heart
+                      size={17}
+                      fill={isFavorite ? 'currentColor' : 'none'}
+                    />
+                  </button>
+                </div>
+
+                <div className="games-catalog-info">
+                  <div>
+                    <h3>{game.name}</h3>
+                    <span className="games-catalog-provider">
+                      {game.provider}
+                    </span>
+                  </div>
+                  <ArrowRight size={17} className="games-catalog-arrow" />
+                </div>
+              </button>
+            )
+          })
+        ) : (
+          <div className="games-empty-state">
+            <SlidersHorizontal size={29} />
+            <h3>No games found</h3>
+            <p>
+              {activeCategory === 'Favorites'
+                ? 'Add games to your favorites to see them here.'
+                : 'Try changing your search or filters.'}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* =========================
+   DEPOSIT MODAL
+========================= */
 
 function DepositModal({
   initialCurrency,
@@ -625,6 +1387,10 @@ function DepositModal({
   )
 }
 
+/* =========================
+   VIP CLUB
+========================= */
+
 function VipClub() {
   return (
     <div className="vip-page">
@@ -737,6 +1503,10 @@ function VipClub() {
     </div>
   )
 }
+
+/* =========================
+   REFERRAL PAGE
+========================= */
 
 function ReferralPage({
   referralBalances,
@@ -913,6 +1683,10 @@ function ReferralPage({
     </div>
   )
 }
+
+/* =========================
+   WITHDRAWAL PAGE
+========================= */
 
 function WithdrawalPage({
   balances,
@@ -1130,9 +1904,14 @@ function WithdrawalPage({
   )
 }
 
+/* =========================
+   MAIN APP
+========================= */
+
 function App() {
   const [activePage, setActivePage] = useState('Home')
-  const [activeGame, setActiveGame] = useState<string | null>(null)
+  const [activeGame, setActiveGame] = useState<Game | null>(null)
+  const [favorites, setFavorites] = useState<string[]>([])
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [selectedCurrency, setSelectedCurrency] = useState<Currency>('USDT')
@@ -1231,11 +2010,13 @@ function App() {
 
   const selectPage = (page: string) => {
     setActivePage(page)
+    setActiveGame(null)
     setMobileMenuOpen(false)
     setWalletOpen(false)
 
     if (
       page === 'Home' ||
+      page === 'Games' ||
       page === 'VIP Club' ||
       page === 'Referral' ||
       page === 'Withdraw'
@@ -1244,6 +2025,21 @@ function App() {
     } else {
       showNotice(`${page} — раздел находится в разработке`)
     }
+  }
+
+  const openGame = (game: Game) => {
+    setActiveGame(game)
+    setActivePage('Games')
+    setNotice('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const toggleFavorite = (gameName: string) => {
+    setFavorites((previous) =>
+      previous.includes(gameName)
+        ? previous.filter((name) => name !== gameName)
+        : [...previous, gameName]
+    )
   }
 
   const transferReferralBalance = (currency: Currency) => {
@@ -1287,6 +2083,7 @@ function App() {
   const isVipPage = activePage === 'VIP Club'
   const isReferralPage = activePage === 'Referral'
   const isWithdrawPage = activePage === 'Withdraw'
+  const isGamesPage = activePage === 'Games'
 
   return (
     <div className="casino">
@@ -1427,42 +2224,79 @@ function App() {
         </header>
 
         <main className="main">
-          {activeGame === 'Gates of Olympus' ? (
-            <section className="slot-page">
-              <div className="slot-heading">
+          {activeGame ? (
+            <div className="game-detail-page">
+              <div className="game-detail-top">
                 <button
-                  className="slot-back-button"
-                  onClick={() => setActiveGame(null)}
+                  className="game-detail-back"
+                  onClick={() => {
+                    setActiveGame(null)
+                    setActivePage('Games')
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }}
                 >
                   ← Back to Games
                 </button>
-                <span className="section-subtitle">PRAGMATIC PLAY</span>
-                <h1>Gates of Olympus</h1>
-                <p>Free Demo · Virtual Credits</p>
+
+                <div className="game-detail-title">
+                  <div>
+                    <span className="section-subtitle">
+                      {activeGame.provider.toUpperCase()}
+                    </span>
+                    <h1>{activeGame.name}</h1>
+                    <p>Free Demo · Virtual Credits</p>
+                  </div>
+                  <span className="game-detail-provider">
+                    {activeGame.provider}
+                  </span>
+                </div>
               </div>
 
-              <div className="slot-frame">
-                <iframe
-                  src="https://www.demoslot.com/embed/gates-of-olympus/?key=dsk_vhr4c57h7tmzk2g3qfffx3oz&lang=en&autoplay=1"
-                  title="Gates of Olympus"
-                  allow="fullscreen; autoplay"
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
+              {activeGame.playable ? (
+                <>
+                  <div className="game-detail-frame">
+                    <iframe
+                      src="https://www.demoslot.com/embed/gates-of-olympus/?key=dsk_vhr4c57h7tmzk2g3qfffx3oz&lang=en&autoplay=1"
+                      title="Gates of Olympus"
+                      allow="fullscreen; autoplay"
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
 
-              <p className="slot-credit">
-                Free demo by{' '}
-                <a
-                  href="https://www.demoslot.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  DemoSlot
-                </a>
-              </p>
-            </section>
+                  <p className="slot-credit">
+                    Free demo by{' '}
+                    <a
+                      href="https://www.demoslot.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      DemoSlot
+                    </a>
+                  </p>
+                </>
+              ) : (
+                <div className="game-coming-soon">
+                  <div className="game-coming-soon-icon">
+                    <Gamepad2 size={34} />
+                  </div>
+                  <h2>{activeGame.name}</h2>
+                  <p>
+                    This game is being prepared for the HABE CASINO platform.
+                    It will become available as soon as the game provider is
+                    connected.
+                  </p>
+                  <span className="game-coming-soon-label">COMING SOON</span>
+                </div>
+              )}
+            </div>
+          ) : isGamesPage ? (
+            <GamesPage
+              onOpenGame={openGame}
+              favorites={favorites}
+              onToggleFavorite={toggleFavorite}
+            />
           ) : isWithdrawPage ? (
             <WithdrawalPage
               balances={mainBalances}
@@ -1534,14 +2368,7 @@ function App() {
                     <button
                       className="game-card"
                       key={game.name}
-                      onClick={() => {
-                        if (game.name === 'Gates of Olympus') {
-                          setActiveGame('Gates of Olympus')
-                          setNotice('')
-                        } else {
-                          showNotice(`${game.name} — coming soon`)
-                        }
-                      }}
+                      onClick={() => openGame(game)}
                     >
                       <div className="game-art">
                         <img src={game.image} alt={game.name} loading="lazy" />
