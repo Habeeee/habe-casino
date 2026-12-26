@@ -1,11 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Home,
   Gamepad2,
   Gift,
   Crown,
-  UserRound,
-  Settings,
   Menu,
   X,
   ChevronDown,
@@ -24,6 +22,10 @@ import {
   TrendingUp,
   ArrowDownLeft,
   Check,
+  ArrowUpRight,
+  Network,
+  AlertCircle,
+  QrCode,
 } from 'lucide-react'
 
 import './App.css'
@@ -41,11 +43,7 @@ const navigation = [
   { name: 'Bonuses', icon: Gift },
   { name: 'VIP Club', icon: Crown },
   { name: 'Referral', icon: Users },
-]
-
-const accountNavigation = [
-  { name: 'Profile', icon: UserRound },
-  { name: 'Settings', icon: Settings },
+  { name: 'Withdraw', icon: ArrowUpRight },
 ]
 
 const vipLevels = [
@@ -81,10 +79,7 @@ const vipLevels = [
 
 type Currency = 'BTC' | 'ETH' | 'SOL' | 'USDT' | 'XRP'
 
-const currencyOptions: {
-  code: Currency
-  name: string
-}[] = [
+const currencyOptions: { code: Currency; name: string }[] = [
   { code: 'BTC', name: 'Bitcoin' },
   { code: 'ETH', name: 'Ethereum' },
   { code: 'SOL', name: 'Solana' },
@@ -98,6 +93,37 @@ const cryptoIcons: Record<Currency, string> = {
   SOL: 'https://assets.coincap.io/assets/icons/sol@2x.png',
   USDT: 'https://assets.coincap.io/assets/icons/usdt@2x.png',
   XRP: 'https://assets.coincap.io/assets/icons/xrp@2x.png',
+}
+
+const networks: Record<Currency, string[]> = {
+  BTC: ['Bitcoin'],
+  ETH: ['ERC20 (Ethereum)'],
+  SOL: ['Solana'],
+  USDT: ['TRC20 (Tron)', 'ERC20 (Ethereum)', 'BEP20 (BNB Smart Chain)'],
+  XRP: ['XRP Ledger'],
+}
+
+// Демонстрационные адреса для пополнения.
+// Перед запуском реальных платежей их необходимо заменить
+// на адреса подключённого криптовалютного платёжного сервиса.
+const depositAddresses: Record<Currency, Record<string, string>> = {
+  BTC: {
+    Bitcoin: 'bc1qdemo8habe7casino9deposit000000000000',
+  },
+  ETH: {
+    'ERC20 (Ethereum)': '0xDEMO1234567890ABCDEF1234567890ABCDEF1234',
+  },
+  SOL: {
+    Solana: 'DEMOsolHABE1234567890CASINO1234567890',
+  },
+  USDT: {
+    'TRC20 (Tron)': 'TDEMO1234567890HABE1234567890',
+    'ERC20 (Ethereum)': '0xDEMO1234567890ABCDEF1234567890ABCDEF1234',
+    'BEP20 (BNB Smart Chain)': '0xDEMO1234567890ABCDEF1234567890ABCDEF1234',
+  },
+  XRP: {
+    'XRP Ledger': 'rDEMO1234567890HABE123456789',
+  },
 }
 
 function CryptoIcon({
@@ -129,8 +155,474 @@ function CryptoIcon({
 function formatUsd(amount: number) {
   return '$' + amount.toLocaleString('en-US', {
     minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+}
+
+function formatCrypto(amount: number) {
+  return amount.toLocaleString('en-US', {
+    minimumFractionDigits: 0,
     maximumFractionDigits: 8,
   })
+}
+
+function DepositModal({
+  initialCurrency,
+  onClose,
+  showNotice,
+}: {
+  initialCurrency: Currency
+  onClose: () => void
+  showNotice: (message: string) => void
+}) {
+  const [currency, setCurrency] = useState<Currency>(initialCurrency)
+  const [network, setNetwork] = useState(networks[initialCurrency][0])
+  const [copied, setCopied] = useState(false)
+
+  const address = depositAddresses[currency][network]
+
+  const handleCurrencyChange = (value: Currency) => {
+    setCurrency(value)
+    setNetwork(networks[value][0])
+    setCopied(false)
+  }
+
+  const handleNetworkChange = (value: string) => {
+    setNetwork(value)
+    setCopied(false)
+  }
+
+  const copyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(address)
+      setCopied(true)
+      showNotice('Deposit address copied')
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      showNotice('Could not copy address')
+    }
+  }
+
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(address)}`
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <div className="deposit-overlay" onClick={onClose}>
+      <style>{`
+        .deposit-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 1000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          background: rgba(0, 0, 0, 0.78);
+          backdrop-filter: blur(7px);
+          overflow-y: auto;
+        }
+
+        .deposit-modal {
+          position: relative;
+          width: 100%;
+          max-width: 470px;
+          max-height: calc(100vh - 40px);
+          overflow-y: auto;
+          background: #181a20;
+          border: 1px solid #292b32;
+          border-radius: 18px;
+          padding: 25px;
+          box-shadow: 0 20px 70px rgba(0, 0, 0, 0.5);
+          animation: depositAppear 0.2s ease;
+        }
+
+        @keyframes depositAppear {
+          from { opacity: 0; transform: translateY(12px) scale(0.98); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .deposit-modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 15px;
+          margin-bottom: 25px;
+        }
+
+        .deposit-modal-heading {
+          display: flex;
+          align-items: center;
+          gap: 13px;
+        }
+
+        .deposit-modal-icon {
+          width: 45px;
+          height: 45px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          color: #e8b94f;
+          background: rgba(232, 185, 79, 0.12);
+          border-radius: 12px;
+        }
+
+        .deposit-modal-heading h2 {
+          margin: 0 0 5px;
+          color: #f5f5f5;
+          font-size: 20px;
+          font-weight: 800;
+        }
+
+        .deposit-modal-heading p {
+          margin: 0;
+          color: #92949e;
+          font-size: 12px;
+        }
+
+        .deposit-close {
+          width: 34px;
+          height: 34px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #292b32;
+          border-radius: 9px;
+          color: #92949e;
+          background: #202229;
+          cursor: pointer;
+          transition: 0.2s;
+        }
+
+        .deposit-close:hover {
+          color: #fff;
+          background: #292b32;
+        }
+
+        .deposit-field {
+          margin-bottom: 19px;
+        }
+
+        .deposit-field label {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 10px;
+          color: #d7d7dc;
+          font-size: 13px;
+          font-weight: 700;
+        }
+
+        .deposit-field label svg {
+          color: #e8b94f;
+        }
+
+        .deposit-currency-grid {
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 8px;
+        }
+
+        .deposit-currency-option {
+          min-width: 0;
+          min-height: 76px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          padding: 9px 4px;
+          color: #92949e;
+          background: #111216;
+          border: 1px solid #292b32;
+          border-radius: 11px;
+          cursor: pointer;
+          transition: 0.2s;
+        }
+
+        .deposit-currency-option strong {
+          font-size: 11px;
+          font-weight: 800;
+        }
+
+        .deposit-currency-option.active {
+          color: #ffcf62;
+          background: rgba(232, 185, 79, 0.09);
+          border-color: #e8b94f;
+        }
+
+        .deposit-currency-option:hover {
+          border-color: #e8b94f;
+        }
+
+        .deposit-network-select {
+          width: 100%;
+          height: 47px;
+          padding: 0 13px;
+          color: #f5f5f5;
+          background: #111216;
+          border: 1px solid #292b32;
+          border-radius: 10px;
+          outline: none;
+          font-family: inherit;
+          font-size: 13px;
+        }
+
+        .deposit-network-select:focus {
+          border-color: #e8b94f;
+        }
+
+        .deposit-address-box {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          min-width: 0;
+          padding: 13px;
+          background: #111216;
+          border: 1px solid #292b32;
+          border-radius: 10px;
+        }
+
+        .deposit-address {
+          flex: 1;
+          min-width: 0;
+          overflow-wrap: anywhere;
+          color: #f5f5f5;
+          font-size: 12px;
+          line-height: 1.6;
+          font-weight: 600;
+        }
+
+        .deposit-copy-button {
+          width: 36px;
+          height: 36px;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #e8b94f;
+          background: rgba(232, 185, 79, 0.1);
+          border: 1px solid rgba(232, 185, 79, 0.2);
+          border-radius: 8px;
+          cursor: pointer;
+        }
+
+        .deposit-qr-section {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 19px 15px;
+          background: #111216;
+          border: 1px solid #292b32;
+          border-radius: 12px;
+        }
+
+        .deposit-qr-image {
+          width: 165px;
+          height: 165px;
+          padding: 8px;
+          background: #fff;
+          border-radius: 10px;
+          object-fit: contain;
+        }
+
+        .deposit-qr-caption {
+          margin: 12px 0 0;
+          color: #92949e;
+          font-size: 11px;
+          text-align: center;
+        }
+
+        .deposit-warning {
+          display: flex;
+          align-items: flex-start;
+          gap: 9px;
+          margin-top: 17px;
+          padding: 12px;
+          color: #d6b76e;
+          background: rgba(232, 185, 79, 0.08);
+          border: 1px solid rgba(232, 185, 79, 0.16);
+          border-radius: 10px;
+          font-size: 11px;
+          line-height: 1.6;
+        }
+
+        .deposit-warning svg {
+          flex-shrink: 0;
+          margin-top: 1px;
+        }
+
+        .deposit-demo-label {
+          display: block;
+          margin-top: 13px;
+          color: #777984;
+          font-size: 10px;
+          text-align: center;
+        }
+
+        @media (max-width: 480px) {
+          .deposit-overlay {
+            padding: 12px;
+            align-items: center;
+          }
+
+          .deposit-modal {
+            padding: 19px;
+            border-radius: 15px;
+            max-height: calc(100vh - 24px);
+          }
+
+          .deposit-currency-grid {
+            gap: 5px;
+          }
+
+          .deposit-currency-option {
+            min-height: 69px;
+          }
+
+          .deposit-currency-option strong {
+            font-size: 10px;
+          }
+
+          .deposit-qr-image {
+            width: 145px;
+            height: 145px;
+          }
+        }
+      `}</style>
+
+      <div className="deposit-modal" onClick={(event) => event.stopPropagation()}>
+        <div className="deposit-modal-header">
+          <div className="deposit-modal-heading">
+            <div className="deposit-modal-icon">
+              <ArrowDownLeft size={24} />
+            </div>
+            <div>
+              <h2>Deposit Funds</h2>
+              <p>Deposit cryptocurrency to your wallet</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="deposit-close"
+            onClick={onClose}
+            aria-label="Close deposit window"
+          >
+            <X size={19} />
+          </button>
+        </div>
+
+        <div className="deposit-field">
+          <label>
+            <Wallet size={16} />
+            Select Cryptocurrency
+          </label>
+
+          <div className="deposit-currency-grid">
+            {currencyOptions.map((item) => (
+              <button
+                type="button"
+                key={item.code}
+                className={`deposit-currency-option ${
+                  currency === item.code ? 'active' : ''
+                }`}
+                onClick={() => handleCurrencyChange(item.code)}
+              >
+                <CryptoIcon currency={item.code} size={25} />
+                <strong>{item.code}</strong>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="deposit-field">
+          <label htmlFor="deposit-network">
+            <Network size={16} />
+            Select Network
+          </label>
+
+          <select
+            id="deposit-network"
+            className="deposit-network-select"
+            value={network}
+            onChange={(event) => handleNetworkChange(event.target.value)}
+          >
+            {networks[currency].map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="deposit-field">
+          <label>
+            <Wallet size={16} />
+            Deposit Address
+          </label>
+
+          <div className="deposit-address-box">
+            <span className="deposit-address">{address}</span>
+
+            <button
+              type="button"
+              className="deposit-copy-button"
+              onClick={copyAddress}
+              aria-label="Copy deposit address"
+            >
+              {copied ? <Check size={18} /> : <Copy size={18} />}
+            </button>
+          </div>
+        </div>
+
+        <div className="deposit-field">
+          <label>
+            <QrCode size={16} />
+            QR Code
+          </label>
+
+          <div className="deposit-qr-section">
+            <img
+              className="deposit-qr-image"
+              src={qrCodeUrl}
+              alt={`${currency} deposit address QR code`}
+            />
+            <p className="deposit-qr-caption">
+              Scan this QR code with your wallet to send {currency}.
+            </p>
+          </div>
+        </div>
+
+        <div className="deposit-warning">
+          <AlertCircle size={17} />
+          <span>
+            Only send {currency} using the {network} network.
+            Sending funds through another network may result in loss of funds.
+          </span>
+        </div>
+
+        <span className="deposit-demo-label">
+          Demonstration mode · Test deposit address · No real transactions
+        </span>
+      </div>
+    </div>
+  )
 }
 
 function VipClub() {
@@ -154,9 +646,7 @@ function VipClub() {
             <h2>Bronze Member</h2>
             <p>Welcome to the HABE CASINO VIP Club</p>
           </div>
-          <div className="vip-crown">
-            <Crown size={35} />
-          </div>
+          <div className="vip-crown"><Crown size={35} /></div>
         </div>
 
         <div className="vip-progress-info">
@@ -194,9 +684,7 @@ function VipClub() {
                 key={level.name}
               >
                 <div className="vip-level-top">
-                  <div className="vip-level-icon">
-                    <Icon size={25} />
-                  </div>
+                  <div className="vip-level-icon"><Icon size={25} /></div>
                   {isCurrent ? (
                     <span className="vip-level-status">{level.status}</span>
                   ) : (
@@ -284,9 +772,7 @@ function ReferralPage({
           <h1>Referral Program</h1>
           <p>Invite friends and earn 1% from their deposits.</p>
         </div>
-        <div className="referral-heading-icon">
-          <Users size={29} />
-        </div>
+        <div className="referral-heading-icon"><Users size={29} /></div>
       </div>
 
       <section className="referral-hero-card">
@@ -298,9 +784,7 @@ function ReferralPage({
             through your referral link.
           </p>
         </div>
-        <div className="referral-percent-icon">
-          <TrendingUp size={34} />
-        </div>
+        <div className="referral-percent-icon"><TrendingUp size={34} /></div>
       </section>
 
       <div className="referral-stats">
@@ -430,6 +914,222 @@ function ReferralPage({
   )
 }
 
+function WithdrawalPage({
+  balances,
+  prices,
+  pricesLoading,
+  showNotice,
+}: {
+  balances: Record<Currency, number>
+  prices: Record<Currency, number>
+  pricesLoading: boolean
+  showNotice: (message: string) => void
+}) {
+  const [currency, setCurrency] = useState<Currency>('USDT')
+  const [network, setNetwork] = useState('TRC20 (Tron)')
+  const [address, setAddress] = useState('')
+  const [amount, setAmount] = useState('')
+
+  const balance = balances[currency]
+  const price = prices[currency]
+  const balanceUsd = balance * price
+  const numericAmount = Number(amount)
+  const amountUsd = numericAmount * price
+
+  const handleCurrencyChange = (value: Currency) => {
+    setCurrency(value)
+    setNetwork(networks[value][0])
+    setAddress('')
+    setAmount('')
+  }
+
+  const handleWithdraw = () => {
+    if (!network || !address.trim() || !amount.trim()) {
+      showNotice('Please fill in all withdrawal fields')
+      return
+    }
+
+    if (numericAmount <= 0 || !Number.isFinite(numericAmount)) {
+      showNotice('Enter a valid withdrawal amount')
+      return
+    }
+
+    if (numericAmount > balance) {
+      showNotice('Insufficient balance')
+      return
+    }
+
+    showNotice('Demo mode: withdrawal request was not sent')
+  }
+
+  return (
+    <div className="withdraw-page">
+      <div className="withdraw-heading">
+        <div>
+          <span className="section-subtitle">HABE CASINO WALLET</span>
+          <h1>Withdraw Funds</h1>
+          <p>Withdraw your available cryptocurrency balance.</p>
+        </div>
+        <div className="withdraw-heading-icon">
+          <ArrowUpRight size={29} />
+        </div>
+      </div>
+
+      <div className="withdraw-warning">
+        <AlertCircle size={20} />
+        <p>
+          <strong>Account verification required.</strong>{' '}
+          To withdraw funds, you must verify your account by making your first
+          deposit. Withdrawals will become available after your deposit has
+          been confirmed.
+        </p>
+      </div>
+
+      <section className="withdraw-card">
+        <div className="withdraw-section-heading">
+          <div>
+            <span className="section-subtitle">SELECT ASSET</span>
+            <h2>Choose Currency</h2>
+          </div>
+          <Wallet size={23} />
+        </div>
+
+        <div className="withdraw-currency-grid">
+          {currencyOptions.map((item) => (
+            <button
+              type="button"
+              key={item.code}
+              className={`withdraw-currency-option ${
+                currency === item.code ? 'active' : ''
+              }`}
+              onClick={() => handleCurrencyChange(item.code)}
+            >
+              <CryptoIcon currency={item.code} size={28} />
+              <span>
+                <strong>{item.code}</strong>
+                <small>{item.name}</small>
+              </span>
+              {currency === item.code && <Check size={17} />}
+            </button>
+          ))}
+        </div>
+
+        <div className="withdraw-balance-box">
+          <div className="withdraw-balance-top">
+            <span>AVAILABLE BALANCE</span>
+            <span className="withdraw-live-label">
+              <span className="withdraw-live-dot" />
+              {pricesLoading ? 'Updating price' : 'Market price'}
+            </span>
+          </div>
+
+          <div className="withdraw-balance-main">
+            <CryptoIcon currency={currency} size={35} />
+            <div>
+              <strong>{formatCrypto(balance)} {currency}</strong>
+              <span>{pricesLoading ? 'Loading USD value...' : formatUsd(balanceUsd)}</span>
+            </div>
+          </div>
+
+          <div className="withdraw-price-row">
+            <span>1 {currency} price</span>
+            <strong>{formatUsd(price)}</strong>
+          </div>
+        </div>
+
+        <div className="withdraw-field">
+          <label htmlFor="withdraw-network">
+            <Network size={16} />
+            Withdrawal Network
+          </label>
+          <select
+            id="withdraw-network"
+            value={network}
+            onChange={(event) => setNetwork(event.target.value)}
+          >
+            {networks[currency].map((item) => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+          <small>Make sure the selected network matches your receiving wallet.</small>
+        </div>
+
+        <div className="withdraw-field">
+          <label htmlFor="withdraw-address">
+            <Wallet size={16} />
+            Receiving Wallet Address
+          </label>
+          <input
+            id="withdraw-address"
+            type="text"
+            placeholder={`Enter your ${currency} wallet address`}
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            autoComplete="off"
+          />
+        </div>
+
+        <div className="withdraw-field">
+          <label htmlFor="withdraw-amount">
+            <ArrowUpRight size={16} />
+            Withdrawal Amount
+          </label>
+          <div className="withdraw-amount-input">
+            <input
+              id="withdraw-amount"
+              type="number"
+              min="0"
+              max={balance}
+              step="any"
+              placeholder="0.00"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+            <span>{currency}</span>
+            <button
+              type="button"
+              onClick={() => setAmount(String(balance))}
+            >
+              MAX
+            </button>
+          </div>
+          <div className="withdraw-amount-info">
+            <span>Available: {formatCrypto(balance)} {currency}</span>
+            <strong>
+              {amount && numericAmount > 0 ? formatUsd(amountUsd) : '$0.00'}
+            </strong>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="withdraw-submit-button"
+          onClick={handleWithdraw}
+        >
+          <ArrowUpRight size={19} />
+          Request Withdrawal
+        </button>
+
+        <div className="withdraw-warning">
+          <AlertCircle size={18} />
+          <p>
+            Demonstration mode. No cryptocurrency will be transferred.
+            Real withdrawals require a connected and verified payment backend.
+          </p>
+        </div>
+      </section>
+
+      <div className="withdraw-security-note">
+        <ShieldCheck size={19} />
+        <div>
+          <strong>Security reminder</strong>
+          <p>Always double-check your wallet address and selected network.</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function App() {
   const [activePage, setActivePage] = useState('Home')
   const [activeGame, setActiveGame] = useState<string | null>(null)
@@ -437,6 +1137,17 @@ function App() {
   const [notice, setNotice] = useState('')
   const [selectedCurrency, setSelectedCurrency] = useState<Currency>('USDT')
   const [walletOpen, setWalletOpen] = useState(false)
+  const [depositOpen, setDepositOpen] = useState(false)
+
+  const [prices, setPrices] = useState<Record<Currency, number>>({
+    BTC: 0,
+    ETH: 0,
+    SOL: 0,
+    USDT: 1,
+    XRP: 0,
+  })
+
+  const [pricesLoading, setPricesLoading] = useState(true)
 
   const [mainBalances, setMainBalances] = useState<Record<Currency, number>>({
     BTC: 0.0025,
@@ -454,6 +1165,65 @@ function App() {
     XRP: 3,
   })
 
+  useEffect(() => {
+    let cancelled = false
+
+    const loadPrices = async () => {
+      try {
+        const response = await fetch(
+          'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum,solana,tether,xrp'
+        )
+
+        if (!response.ok) {
+          throw new Error('Price service unavailable')
+        }
+
+        const result = await response.json()
+
+        const updatedPrices: Record<Currency, number> = {
+          BTC: 0,
+          ETH: 0,
+          SOL: 0,
+          USDT: 1,
+          XRP: 0,
+        }
+
+        const idToCurrency: Record<string, Currency> = {
+          bitcoin: 'BTC',
+          ethereum: 'ETH',
+          solana: 'SOL',
+          tether: 'USDT',
+          xrp: 'XRP',
+        }
+
+        for (const asset of result.data || []) {
+          const code = idToCurrency[asset.id]
+          if (code) {
+            updatedPrices[code] = Number(asset.priceUsd)
+          }
+        }
+
+        if (!cancelled) {
+          setPrices(updatedPrices)
+          setPricesLoading(false)
+        }
+      } catch {
+        if (!cancelled) {
+          setPricesLoading(false)
+        }
+      }
+    }
+
+    loadPrices()
+
+    const interval = window.setInterval(loadPrices, 60000)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(interval)
+    }
+  }, [])
+
   const showNotice = (message: string) => {
     setNotice(message)
     window.setTimeout(() => setNotice(''), 2500)
@@ -464,7 +1234,12 @@ function App() {
     setMobileMenuOpen(false)
     setWalletOpen(false)
 
-    if (page === 'Home' || page === 'VIP Club' || page === 'Referral') {
+    if (
+      page === 'Home' ||
+      page === 'VIP Club' ||
+      page === 'Referral' ||
+      page === 'Withdraw'
+    ) {
       setNotice('')
     } else {
       showNotice(`${page} — раздел находится в разработке`)
@@ -489,9 +1264,7 @@ function App() {
       [currency]: 0,
     }))
 
-    showNotice(
-      `${formatUsd(amount)} переведено на основной баланс (демо)`
-    )
+    showNotice(`${formatCrypto(amount)} ${currency} transferred (demo)`)
   }
 
   const renderNavigation = (
@@ -513,6 +1286,7 @@ function App() {
 
   const isVipPage = activePage === 'VIP Club'
   const isReferralPage = activePage === 'Referral'
+  const isWithdrawPage = activePage === 'Withdraw'
 
   return (
     <div className="casino">
@@ -527,9 +1301,6 @@ function App() {
         <div className="sidebar-content">
           <p className="menu-label">MENU</p>
           <nav className="side-menu">{renderNavigation(navigation)}</nav>
-          <div className="menu-divider" />
-          <p className="menu-label">ACCOUNT</p>
-          <nav className="side-menu">{renderNavigation(accountNavigation)}</nav>
         </div>
 
         <div className="sidebar-footer">
@@ -562,9 +1333,6 @@ function App() {
 
             <p className="menu-label">MENU</p>
             <nav className="side-menu">{renderNavigation(navigation)}</nav>
-            <div className="menu-divider" />
-            <p className="menu-label">ACCOUNT</p>
-            <nav className="side-menu">{renderNavigation(accountNavigation)}</nav>
           </aside>
         </div>
       )}
@@ -584,14 +1352,6 @@ function App() {
           </div>
 
           <div className="header-actions">
-            <button
-              className="header-vip-link"
-              onClick={() => selectPage('VIP Club')}
-            >
-              <Crown size={17} />
-              <span>Bronze</span>
-            </button>
-
             <div className="wallet-selector-wrap">
               <button
                 className="balance-pill"
@@ -599,7 +1359,12 @@ function App() {
                 aria-expanded={walletOpen}
               >
                 <CryptoIcon currency={selectedCurrency} size={21} />
-                <strong>{formatUsd(mainBalances[selectedCurrency])}</strong>
+                <strong>
+                  {formatUsd(
+                    mainBalances[selectedCurrency] *
+                    (prices[selectedCurrency] > 0 ? prices[selectedCurrency] : 0)
+                  )}
+                </strong>
                 <span className="currency">{selectedCurrency}</span>
                 <ChevronDown size={15} className="balance-arrow" />
               </button>
@@ -633,7 +1398,10 @@ function App() {
                         <small>{currency.name}</small>
                       </span>
                       <span className="wallet-option-amount">
-                        {formatUsd(mainBalances[currency.code])}
+                        {formatUsd(
+                          mainBalances[currency.code] *
+                          (prices[currency.code] > 0 ? prices[currency.code] : 0)
+                        )}
                       </span>
                     </button>
                   ))}
@@ -648,17 +1416,12 @@ function App() {
             <button
               className="add-coins"
               aria-label="Add balance"
-              onClick={() => showNotice('Пополнение пока недоступно')}
+              onClick={() => {
+                setWalletOpen(false)
+                setDepositOpen(true)
+              }}
             >
               <Plus size={21} />
-            </button>
-
-            <button
-              className="profile-button"
-              aria-label="Profile"
-              onClick={() => selectPage('Profile')}
-            >
-              <UserRound size={20} />
             </button>
           </div>
         </header>
@@ -700,6 +1463,13 @@ function App() {
                 </a>
               </p>
             </section>
+          ) : isWithdrawPage ? (
+            <WithdrawalPage
+              balances={mainBalances}
+              prices={prices}
+              pricesLoading={pricesLoading}
+              showNotice={showNotice}
+            />
           ) : isVipPage ? (
             <VipClub />
           ) : isReferralPage ? (
@@ -797,7 +1567,7 @@ function App() {
             { name: 'Bonuses', icon: Gift },
             { name: 'Referral', icon: Users },
             { name: 'VIP Club', icon: Crown },
-            { name: 'Profile', icon: UserRound },
+            { name: 'Withdraw', icon: ArrowUpRight },
           ].map(({ name, icon: Icon }) => (
             <button
               key={name}
@@ -810,12 +1580,22 @@ function App() {
                   ? 'VIP'
                   : name === 'Referral'
                     ? 'Refer'
-                    : name}
+                    : name === 'Withdraw'
+                      ? 'Withdraw'
+                      : name}
               </span>
             </button>
           ))}
         </nav>
       </div>
+
+      {depositOpen && (
+        <DepositModal
+          initialCurrency={selectedCurrency}
+          onClose={() => setDepositOpen(false)}
+          showNotice={showNotice}
+        />
+      )}
 
       {notice && (
         <div className="toast" role="status">
