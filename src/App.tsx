@@ -574,138 +574,6 @@ function GamesPage({
           font-size: 12px;
         }
 
-        .game-detail-page {
-          width: 100%;
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 24px 0 45px;
-        }
-
-        .game-detail-top {
-          margin-bottom: 23px;
-        }
-
-        .game-detail-back {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          margin-bottom: 25px;
-          padding: 10px 15px;
-          color: #e8b94f;
-          background: rgba(232, 185, 79, 0.08);
-          border: 1px solid rgba(232, 185, 79, 0.2);
-          border-radius: 9px;
-          font-family: inherit;
-          font-size: 12px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: 0.2s;
-        }
-
-        .game-detail-back:hover {
-          background: rgba(232, 185, 79, 0.15);
-        }
-
-        .game-detail-title {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 15px;
-        }
-
-        .game-detail-title h1 {
-          margin: 7px 0 7px;
-          color: #f5f5f5;
-          font-size: clamp(25px, 4vw, 34px);
-          font-weight: 800;
-          letter-spacing: -0.8px;
-        }
-
-        .game-detail-title p {
-          margin: 0;
-          color: #92949e;
-          font-size: 12px;
-        }
-
-        .game-detail-provider {
-          padding: 8px 12px;
-          color: #e8b94f;
-          background: rgba(232, 185, 79, 0.09);
-          border: 1px solid rgba(232, 185, 79, 0.18);
-          border-radius: 8px;
-          font-size: 10px;
-          font-weight: 800;
-          white-space: nowrap;
-        }
-
-        .game-detail-frame {
-          width: 100%;
-          overflow: hidden;
-          background: #08090b;
-          border: 1px solid #292b32;
-          border-radius: 13px;
-        }
-
-        .game-detail-frame iframe {
-          width: 100%;
-          aspect-ratio: 16 / 9;
-          display: block;
-          border: 0;
-        }
-
-        .game-coming-soon {
-          min-height: 420px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          padding: 35px 20px;
-          text-align: center;
-          background: radial-gradient(circle at center, rgba(232, 185, 79, 0.08), transparent 55%), #111216;
-          border: 1px solid #292b32;
-          border-radius: 13px;
-        }
-
-        .game-coming-soon-icon {
-          width: 72px;
-          height: 72px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-bottom: 20px;
-          color: #e8b94f;
-          background: rgba(232, 185, 79, 0.1);
-          border: 1px solid rgba(232, 185, 79, 0.2);
-          border-radius: 20px;
-        }
-
-        .game-coming-soon h2 {
-          margin: 0 0 10px;
-          color: #f5f5f5;
-          font-size: 24px;
-          font-weight: 800;
-        }
-
-        .game-coming-soon p {
-          max-width: 390px;
-          margin: 0;
-          color: #92949e;
-          font-size: 13px;
-          line-height: 1.7;
-        }
-
-        .game-coming-soon-label {
-          margin-top: 22px;
-          padding: 8px 13px;
-          color: #e8b94f;
-          background: rgba(232, 185, 79, 0.09);
-          border: 1px solid rgba(232, 185, 79, 0.2);
-          border-radius: 7px;
-          font-size: 10px;
-          font-weight: 900;
-          letter-spacing: 0.8px;
-        }
-
         @media (max-width: 1000px) {
           .games-catalog-grid {
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2224,7 +2092,7 @@ function App() {
                     window.scrollTo({ top: 0, behavior: 'smooth' })
                   }}
                 >
-                  ← Back to Games
+                  <ArrowRight size={16} className="game-back-arrow" /> Back to Games
                 </button>
 
                 <div className="game-detail-title">
