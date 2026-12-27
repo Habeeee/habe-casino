@@ -22,6 +22,7 @@ export default function BonusesPage() {
   const [available, setAvailable] = useState<Bonus | null>(offers[0])
   const [active, setActive] = useState<Bonus | null>(null)
   const [message, setMessage] = useState('')
+  const [expiresAt, setExpiresAt] = useState<number | null>(null)
 
   const applyCode = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -41,9 +42,10 @@ export default function BonusesPage() {
 
   const activate = () => {
     if (!available) return
+    setExpiresAt(Date.now() + 24 * 60 * 60 * 1000)
     setActive(available)
     setAvailable(null)
-    setMessage('Bonus activated in demo mode.')
+    setMessage('Bonus activated in preview.')
   }
 
   const card = (bonus: Bonus, isActive: boolean) => (
@@ -54,8 +56,9 @@ export default function BonusesPage() {
       <h2>{bonus.slot}</h2>
       <dl className="bonus-details">
         <div><dt>Stake per spin</dt><dd>{usd(bonus.stake)}</dd></div>
-        <div><dt>Free spins</dt><dd>{bonus.spins}</dd></div>
+        <div><dt>{isActive ? 'Spins remaining' : 'Free spins'}</dt><dd>{bonus.spins}</dd></div>
       </dl>
+      {isActive && expiresAt && <p className="bonus-expiry">Expires {new Date(expiresAt).toLocaleString()}</p>}
       {!isActive && <button type="button" onClick={activate}>Activate bonus</button>}
       </div>
     </article>
@@ -73,7 +76,7 @@ export default function BonusesPage() {
         <div>
           <input id="bonus-code" value={code} onChange={(event) => setCode(event.target.value)}
             placeholder="Enter promo code" autoComplete="off" required />
-          <button type="submit">Apply code</button>
+          <button type="submit" disabled={!code.trim()}>Apply code</button>
         </div>
       </form>
       {message && <p role="status" className="bonus-message">{message}</p>}
@@ -81,7 +84,7 @@ export default function BonusesPage() {
       {available ? card(available, false) : <p>No bonuses available.</p>}
       <h2 className="bonus-section-title">Active bonus</h2>
       {active ? card(active, true) : <p>No active bonus yet.</p>}
-      <p className="bonus-demo-note">Demo mode · No real spins or transactions.</p>
+      <p className="bonus-demo-note">Bonus service not connected · No real spins or transactions.</p>
     </section>
   )
 }

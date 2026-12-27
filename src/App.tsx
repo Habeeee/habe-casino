@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Home,
   Gamepad2,
@@ -31,6 +31,9 @@ import {
   Heart,
   SlidersHorizontal,
   Clock,
+  Maximize2,
+  Minimize2,
+  Sparkles as NoticeSparkles,
 } from 'lucide-react'
 
 import './App.css'
@@ -1244,7 +1247,7 @@ function DepositModal({
         </div>
 
         <span className="deposit-demo-label">
-          Demonstration mode · Test deposit address · No real transactions
+          Service not connected · Test deposit address · No real transactions
         </span>
       </div>
     </div>
@@ -1422,7 +1425,7 @@ function ReferralPage({
           <div className="referral-stat-icon"><Users size={20} /></div>
           <span>INVITED FRIENDS</span>
           <strong>24</strong>
-          <small>Demo statistics</small>
+          <small>Sample statistics</small>
         </div>
         <div className="referral-stat-card">
           <div className="referral-stat-icon"><TrendingUp size={20} /></div>
@@ -1431,7 +1434,7 @@ function ReferralPage({
             <CryptoIcon currency="USDT" size={20} />
             <span>$125.00</span>
           </strong>
-          <small>USD equivalent · Demo</small>
+          <small>USD equivalent · Preview</small>
         </div>
       </div>
 
@@ -1480,7 +1483,7 @@ function ReferralPage({
 
         <div className="referral-demo-note">
           <ShieldCheck size={15} />
-          Demonstration mode · No real transactions
+          Service not connected · No real transactions
         </div>
       </section>
 
@@ -1499,7 +1502,7 @@ function ReferralPage({
         </div>
 
         <p className="referral-link-description">
-          This is a demonstration link. A personal Telegram referral link
+          A personal Telegram referral link
           will be connected when the backend is ready.
         </p>
       </section>
@@ -1535,7 +1538,7 @@ function ReferralPage({
       </section>
 
       <div className="referral-footer-note">
-        All figures and referral activity shown here are demonstration data.
+        All figures and referral activity shown here are sample data.
       </div>
     </div>
   )
@@ -1565,7 +1568,9 @@ function WithdrawalPage({
   const price = prices[currency]
   const balanceUsd = balance * price
   const numericAmount = Number(amount)
-  const amountUsd = numericAmount * price
+  const availableUsd = Math.floor(balanceUsd * 100) / 100
+  const canWithdraw = Boolean(network && address.trim() && amount.trim()) &&
+    Number.isFinite(numericAmount) && numericAmount > 0 && numericAmount <= availableUsd && availableUsd > 0 && !pricesLoading
 
   const handleCurrencyChange = (value: Currency) => {
     setCurrency(value)
@@ -1585,12 +1590,12 @@ function WithdrawalPage({
       return
     }
 
-    if (numericAmount > balance) {
+    if (numericAmount > availableUsd) {
       showNotice('Insufficient balance')
       return
     }
 
-    showNotice('Demo mode: withdrawal request was not sent')
+    showNotice('Withdrawal service is not connected. Request was not sent')
   }
 
   return (
@@ -1598,7 +1603,7 @@ function WithdrawalPage({
       <div className="withdraw-heading">
         <div>
           <h1>Withdraw Funds</h1>
-          <p>Withdraw your available cryptocurrency balance.</p>
+          <p>Withdraw your available USD balance.</p>
         </div>
         <div className="withdraw-heading-icon">
           <ArrowUpRight size={29} />
@@ -1646,23 +1651,11 @@ function WithdrawalPage({
         <div className="withdraw-balance-box">
           <div className="withdraw-balance-top">
             <span>AVAILABLE BALANCE</span>
-            <span className="withdraw-live-label">
-              <span className="withdraw-live-dot" />
-              {pricesLoading ? 'Updating price' : 'Market price'}
-            </span>
           </div>
-
           <div className="withdraw-balance-main">
-            <CryptoIcon currency={currency} size={35} />
             <div>
-              <strong>{formatCrypto(balance)} {currency}</strong>
-              <span>{pricesLoading ? 'Loading USD value...' : formatUsd(balanceUsd)}</span>
+              <strong>{price > 0 && !pricesLoading ? formatUsd(availableUsd) : '$0.00'}</strong>
             </div>
-          </div>
-
-          <div className="withdraw-price-row">
-            <span>1 {currency} price</span>
-            <strong>{formatUsd(price)}</strong>
           </div>
         </div>
 
@@ -1708,24 +1701,25 @@ function WithdrawalPage({
               id="withdraw-amount"
               type="number"
               min="0"
-              max={balance}
+              max={availableUsd}
               step="any"
               placeholder="0.00"
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
             />
-            <span>{currency}</span>
+            <span>USD</span>
             <button
               type="button"
-              onClick={() => setAmount(String(balance))}
+              disabled={availableUsd <= 0 || pricesLoading}
+              onClick={() => setAmount(availableUsd.toFixed(2))}
             >
               MAX
             </button>
           </div>
           <div className="withdraw-amount-info">
-            <span>Available: {formatCrypto(balance)} {currency}</span>
+            <span>Available: {pricesLoading || price <= 0 ? '$0.00' : formatUsd(availableUsd)}</span>
             <strong>
-              {amount && numericAmount > 0 ? formatUsd(amountUsd) : '$0.00'}
+              {Number.isFinite(numericAmount) && numericAmount > 0 ? formatUsd(numericAmount) : '$0.00'}
             </strong>
           </div>
         </div>
@@ -1733,6 +1727,7 @@ function WithdrawalPage({
         <button
           type="button"
           className="withdraw-submit-button"
+          disabled={!canWithdraw}
           onClick={handleWithdraw}
         >
           <ArrowUpRight size={19} />
@@ -1742,7 +1737,7 @@ function WithdrawalPage({
         <div className="withdraw-warning">
           <AlertCircle size={18} />
           <p>
-            Demonstration mode. No cryptocurrency will be transferred.
+            Service not connected. No cryptocurrency will be transferred.
             Real withdrawals require a connected and verified payment backend.
           </p>
         </div>
@@ -1769,6 +1764,14 @@ function App() {
   const [favorites, setFavorites] = useState<string[]>([])
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
+  const gameFrameRef = useRef<HTMLDivElement>(null)
+  const [isGameFullscreen, setIsGameFullscreen] = useState(false)
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsGameFullscreen(Boolean(gameFrameRef.current && document.fullscreenElement === gameFrameRef.current))
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen)
+  }, [])
   const [selectedCurrency, setSelectedCurrency] = useState<Currency>('USDT')
   const [walletOpen, setWalletOpen] = useState(false)
   const [depositOpen, setDepositOpen] = useState(false)
@@ -1858,6 +1861,19 @@ function App() {
     }
   }, [])
 
+  const openFullscreen = async () => {
+    try {
+      if (document.fullscreenElement === gameFrameRef.current && document.fullscreenElement) {
+        await document.exitFullscreen()
+        return
+      }
+      if (!gameFrameRef.current?.requestFullscreen) throw new Error('Fullscreen unavailable')
+      await gameFrameRef.current.requestFullscreen()
+    } catch {
+      showNotice('Fullscreen is unavailable')
+    }
+  }
+
   const showNotice = (message: string) => {
     setNotice(message)
     window.setTimeout(() => setNotice(''), 2500)
@@ -1916,7 +1932,7 @@ function App() {
       [currency]: 0,
     }))
 
-    showNotice(`${formatCrypto(amount)} ${currency} transferred (demo)`)
+    showNotice(`${formatCrypto(amount)} ${currency} transferred (preview)`)
   }
 
   const renderNavigation = (
@@ -2061,7 +2077,7 @@ function App() {
                   ))}
 
                   <div className="wallet-dropdown-footer">
-                    Demo balances · Virtual funds
+                    Preview balances · Virtual funds
                   </div>
                 </div>
               )}
@@ -2098,17 +2114,34 @@ function App() {
                 <div className="game-detail-title">
                   <div>
                     <h1>{activeGame.name}</h1>
-                    <p>Free Demo · Virtual Credits</p>
+                    <p>Free play · Virtual Credits</p>
                   </div>
-                  <span className="game-detail-provider">
-                    {activeGame.provider}
-                  </span>
+                  <div className="game-detail-actions">
+                    <span className="game-detail-provider">{activeGame.provider}</span>
+                    <button type="button" className={`game-detail-favorite ${favorites.includes(activeGame.name) ? 'selected' : ''}`}
+                      aria-label="Toggle favorite" aria-pressed={favorites.includes(activeGame.name)}
+                      onClick={() => toggleFavorite(activeGame.name)}>
+                      <Heart size={18} fill={favorites.includes(activeGame.name) ? 'currentColor' : 'none'} />
+                    </button>
+                  </div>
+                </div>
+                <div className={`game-availability ${activeGame.playable ? 'available' : ''}`}>
+                  <span />{activeGame.playable ? 'Free play' : 'Coming soon'}
                 </div>
               </div>
 
               {activeGame.playable ? (
                 <>
-                  <div className="game-detail-frame">
+                  <div className="game-detail-frame" ref={gameFrameRef}>
+                    <div className="game-frame-header">
+                      <span>{activeGame.name}</span>
+                      <button type="button" onClick={openFullscreen}
+                        aria-label={isGameFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                        title={isGameFullscreen ? 'Exit fullscreen' : 'Fullscreen'}>
+                        {isGameFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+                        <span>{isGameFullscreen ? 'Exit fullscreen' : 'Fullscreen'}</span>
+                      </button>
+                    </div>
                     <iframe
                       src="https://www.demoslot.com/embed/gates-of-olympus/?key=dsk_vhr4c57h7tmzk2g3qfffx3oz&lang=en&autoplay=1"
                       title="Gates of Olympus"
@@ -2120,7 +2153,7 @@ function App() {
                   </div>
 
                   <p className="slot-credit">
-                    Free demo by{' '}
+                    Free play by{' '}
                     <a
                       href="https://www.demoslot.com/"
                       target="_blank"
@@ -2132,6 +2165,7 @@ function App() {
                 </>
               ) : (
                 <div className="game-coming-soon">
+                  <img className="game-coming-soon-cover" src={activeGame.image} alt="" />
                   <div className="game-coming-soon-icon">
                     <Gamepad2 size={34} />
                   </div>
@@ -2278,8 +2312,8 @@ function App() {
       )}
 
       {notice && (
-        <div className="toast" role="status">
-          <Wallet size={17} />
+        <div className={`toast ${/could not|unavailable|not connected|not sent|insufficient|valid|fill/i.test(notice) ? 'toast-error' : /copied|transferred|activated/i.test(notice) ? 'toast-success' : 'toast-info'}`} role="status">
+          {/could not|unavailable|not connected|not sent|insufficient|valid|fill/i.test(notice) ? <AlertCircle size={18} /> : /copied|transferred|activated/i.test(notice) ? <Check size={18} /> : <NoticeSparkles size={18} />}
           <span>{notice}</span>
         </div>
       )}

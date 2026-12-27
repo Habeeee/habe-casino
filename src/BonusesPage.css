@@ -46,7 +46,7 @@
   font-weight: 700;
   transition: border-color .2s, color .2s;
 }
-.bonuses-page button:hover { border-color: var(--gold-light); color: #17120a; filter: brightness(1.08); }
+.bonuses-page button:hover:not(:disabled) { border-color: var(--gold-light); color: #17120a; filter: brightness(1.08); }
 .bonus-section-title { font-size: 20px; font-weight: 700; margin: 26px 0 12px; }
 .bonus-card {
   width: min(100%, 360px);
@@ -69,3 +69,6 @@
   .bonuses-page { padding: 0 0 35px; }
   .bonus-card { width: 100%; }
 }
+
+.bonuses-page button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.bonus-expiry { color: var(--muted); font-size: 11px; margin: 8px 0; }

@@ -3784,3 +3784,90 @@ img {
   .game-coming-soon { min-height: 280px; }
 }
 
+
+.game-detail-actions, .game-detail-toolbar { display: flex; align-items: center; gap: 9px; }
+.game-detail-favorite, .game-detail-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--muted);
+}
+.game-detail-favorite { width: 38px; height: 38px; }
+.game-detail-favorite:hover, .game-detail-favorite.selected, .game-detail-toolbar button:hover {
+  color: var(--gold);
+  border-color: #8b6b35;
+}
+.game-availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.game-availability span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.game-availability.available { color: #57bf99; }
+.game-detail-toolbar { justify-content: flex-end; margin-bottom: 9px; }
+.game-detail-toolbar button { padding: 8px 11px; font-size: 11px; font-weight: 600; }
+.game-detail-frame:fullscreen { width: 100vw; height: 100vh; }
+.game-detail-frame:fullscreen iframe { width: 100%; height: 100%; aspect-ratio: auto; }
+.game-coming-soon { position: relative; overflow: hidden; isolation: isolate; }
+.game-coming-soon-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .2;
+  z-index: -1;
+}
+.toast.toast-success { border-color: #32745b; }
+.toast.toast-success svg { color: #57bf99; }
+.toast.toast-error { border-color: #8e4848; }
+.toast.toast-error svg { color: #ef8585; }
+@media (max-width: 650px) {
+  .game-detail-title { flex-wrap: wrap; }
+  .game-detail-actions { margin-left: auto; }
+}
+
+.game-frame-header {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.game-frame-header > span {
+  overflow: hidden;
+  color: #b8bac3;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.game-frame-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.game-frame-header button:hover { color: var(--gold); border-color: #8b6b35; }
+.game-detail-frame:fullscreen { display: flex; flex-direction: column; border: 0; border-radius: 0; }
+.game-detail-frame:fullscreen iframe { flex: 1; min-height: 0; height: auto; }
+@media (max-width: 650px) {
+  .game-frame-header button span { display: none; }
+}
