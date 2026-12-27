@@ -3954,3 +3954,94 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .game-cover-image.loading, .game-frame-loading, .loading-spinner { animation: none; }
 }
+
+/* Home page */
+.home-page { display: flex; flex-direction: column; gap: 20px; }
+.home-page .hero { height: clamp(185px, 19vw, 225px); min-height: 0; }
+.home-page .hero-content { padding: 20px 30px; }
+.home-page .hero-content p { margin: 8px 0 15px; }
+.home-search {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--gold);
+}
+.home-search:focus-within { border-color: var(--gold); }
+.home-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f5f5f5;
+  font: inherit;
+  font-size: 14px;
+}
+.home-search input::placeholder { color: #a4a6af; }
+.home-page .games-section { margin-top: 0; }
+.home-page .section-heading { align-items: center; margin-bottom: 13px; }
+.home-page .section-heading h2 { font-size: 25px; }
+.home-page .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.home-page .game-art { height: auto; aspect-ratio: 1.65; }
+.home-page .game-art img { position: absolute; inset: 0; }
+.home-page .game-details { min-height: 48px; }
+.home-page .game-details h3 { font-size: 13px; }
+.home-search-empty { color: var(--muted); font-size: 14px; }
+.home-page .home-vip-card {
+  margin: 0;
+  min-height: 76px;
+  padding: 12px 18px;
+  gap: 14px;
+}
+.home-page .home-vip-icon { width: 42px; height: 42px; flex-shrink: 0; }
+.home-page .home-vip-info h2 { font-size: 17px; margin: 0 0 4px; }
+.home-page .home-vip-info p { font-size: 12px; margin: 0; }
+.home-page .home-vip-button { margin-left: auto; flex-shrink: 0; }
+@media (max-width: 700px) {
+  .home-page { gap: 15px; }
+  .home-page .hero { height: 175px; }
+  .home-page .hero-content { width: 80%; padding: 16px; }
+  .home-page .hero-content h1 { font-size: 28px; }
+  .home-page .hero-content p { font-size: 12px; }
+  .home-page .section-heading h2 { font-size: 22px; }
+  .home-page .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .home-page .game-art { aspect-ratio: 1.25; }
+  .home-page .game-details { min-height: 42px; padding: 0 8px; }
+  .home-page .game-details h3 { font-size: 11px; }
+  .home-page .home-vip-card { padding: 10px; gap: 8px; flex-wrap: wrap; }
+  .home-page .home-vip-icon { width: 34px; height: 34px; }
+  .home-page .home-vip-info h2 { font-size: 14px; }
+  .home-page .home-vip-button { min-height: 34px; }
+}
+
+
+/* Home catalog sections */
+.home-page .home-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
+.home-filters button { min-height: 36px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: #b3b5bf; font-size: 12px; font-weight: 600; }
+.home-filters button.active { color: var(--gold); border-color: #80622f; background: #29231a; }
+.home-page .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-card-wrap { position: relative; min-width: 0; }
+.home-card-wrap .game-card { width: 100%; height: 100%; display: flex; flex-direction: column; }
+.home-page .game-art { width: 100%; aspect-ratio: 1.45; flex-shrink: 0; }
+.home-card-wrap .game-cover-image { display: block; width: 100%; height: 100%; }
+.home-card-wrap .game-details { width: 100%; flex: 1; padding: 9px 12px; }
+.home-card-text { min-width: 0; }
+.home-card-text h3 { white-space: normal; line-height: 1.35; }
+.home-card-text p { color: var(--muted); font-size: 11px; margin: 4px 0 0; }
+.home-favorite { position: absolute; top: 9px; right: 9px; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #53525c; border-radius: 9px; color: #eee; background: rgba(20,21,26,.84); }
+.home-favorite.active { color: var(--gold); border-color: var(--gold); }
+@media (max-width: 900px) {
+  .home-page .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@media (max-width: 700px) {
+  .home-page .game-art { aspect-ratio: 1.25; }
+  .home-card-wrap .game-details { padding: 8px; }
+  .home-card-text p { font-size: 10px; }
+  .home-favorite { width: 32px; height: 32px; top: 6px; right: 6px; }
+}

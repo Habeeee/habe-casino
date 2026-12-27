@@ -44,7 +44,7 @@ type Currency = 'BTC' | 'ETH' | 'SOL' | 'USDT' | 'XRP'
 
 type Game = {
   name: string
-  category: 'SLOTS'
+  category: 'SLOTS' | 'INSTANT'
   image: string
   provider: string
   popular?: boolean
@@ -75,6 +75,15 @@ const games: Game[] = [
     provider: 'Pragmatic Play',
     popular: true,
   },
+  { name: 'Plinko', category: 'INSTANT', image: '/games/plinko.jpg', provider: 'Pragmatic Play', popular: true },
+  { name: 'Sugar Rush', category: 'SLOTS', image: '/games/sugar-rush.svg', provider: 'Pragmatic Play', isNew: true },
+  { name: 'Big Bass Bonanza', category: 'SLOTS', image: '/games/big-bass-bonanza.svg', provider: 'Pragmatic Play', isNew: true },
+  { name: 'Starlight Princess', category: 'SLOTS', image: '/games/starlight-princess.svg', provider: 'Pragmatic Play', isNew: true },
+  { name: 'Fruit Party', category: 'SLOTS', image: '/games/fruit-party.svg', provider: 'Pragmatic Play', isNew: true },
+  { name: 'Wolf Gold', category: 'SLOTS', image: '/games/wolf-gold.svg', provider: 'Pragmatic Play' },
+  { name: 'The Wild Machine', category: 'SLOTS', image: '/games/the-wild-machine.svg', provider: 'Pragmatic Play' },
+  { name: 'Madame Destiny Megaways', category: 'SLOTS', image: '/games/madame-destiny.svg', provider: 'Pragmatic Play' },
+  { name: 'John Hunter and the Tomb of the Scarab Queen', category: 'SLOTS', image: '/games/scarab-queen.svg', provider: 'Pragmatic Play' },
 ]
 
 const navigation = [
@@ -228,11 +237,11 @@ function GamesPage({
   favorites: string[]
   onToggleFavorite: (gameName: string) => void
 }) {
-  const [activeCategory, setActiveCategory] = useState('All Slots')
+  const [activeCategory, setActiveCategory] = useState('All Games')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedProvider, setSelectedProvider] = useState('All Providers')
 
-  const categories = ['All Slots', 'Popular', 'New Games', 'Favorites']
+  const categories = ['All Games', 'Popular', 'New Games', 'Favorites']
 
   const providers = useMemo(
     () => ['All Providers', ...Array.from(new Set(games.map((game) => game.provider)))],
@@ -717,7 +726,7 @@ function GamesPage({
             onClick={() => setActiveCategory(category)}
           >
             {category === 'Favorites' && <Heart size={14} />}
-            {category === 'All Slots' && <Gamepad2 size={14} />}
+            {category === 'All Games' && <Gamepad2 size={14} />}
             {category === 'Popular' && <TrendingUp size={14} />}
             {category === 'New Games' && <Clock size={14} />}
             {category}
@@ -727,8 +736,8 @@ function GamesPage({
 
       <div className="games-results-heading">
         <h2>
-          {activeCategory === 'All Slots'
-            ? 'All Slots'
+          {activeCategory === 'All Games'
+            ? 'All Games'
             : activeCategory}
         </h2>
         <span className="games-results-count">
@@ -1882,6 +1891,90 @@ function WithdrawalPage({
    MAIN APP
 ========================= */
 
+function HomePage({ onGames, onOpenGame, favorites, onToggleFavorite }: {
+  onGames: () => void
+  onOpenGame: (game: Game) => void
+  favorites: string[]
+  onToggleFavorite: (name: string) => void
+}) {
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('All Games')
+  const search = query.trim().toLocaleLowerCase()
+  const sections = [
+    { title: 'Popular Games', games: games.filter((game) => game.popular) },
+    { title: 'New in Catalog', games: games.filter((game) => game.isNew) },
+    { title: 'More Games', games: games.filter((game) => !game.popular && !game.isNew) },
+  ]
+  const matching = games.filter((game) =>
+    game.name.toLocaleLowerCase().includes(search) &&
+    (filter === 'All Games' || (filter === 'Popular' && game.popular) ||
+      (filter === 'New' && game.isNew) || (filter === 'Favorites' && favorites.includes(game.name)))
+  )
+  const visible = search || filter !== 'All Games'
+    ? [{ title: search ? 'Search Results' : filter, games: matching }] : sections
+  return (
+    <div className="home-page">
+      <section className="hero">
+        <img className="hero-image" src="/hero.png" alt="" />
+        <div className="hero-content">
+          <h1>HABE <span>CASINO</span></h1>
+          <p>Explore the game catalog and account information</p>
+          <button className="play-button" onClick={onGames}>Explore Games <ArrowRight size={17} /></button>
+        </div>
+      </section>
+      <div className="home-search">
+        <Search size={19} aria-hidden="true" />
+        <input type="search" aria-label="Search games by name" placeholder="Search games by name"
+          value={query} onChange={(event) => setQuery(event.target.value)} />
+      </div>
+      <div className="home-filters" aria-label="Game categories">
+        {['All Games', 'Popular', 'New', 'Favorites'].map((category) => (
+          <button key={category} type="button" aria-pressed={filter === category}
+            className={filter === category ? 'active' : ''} onClick={() => setFilter(category)}>{category}</button>
+        ))}
+      </div>
+      {visible.map((section) => (
+        <section className="games-section" key={section.title}>
+          <div className="section-heading">
+            <h2>{section.title}</h2>
+            <button className="view-all" onClick={onGames}>View All <ArrowRight size={17} /></button>
+          </div>
+          {section.games.length ? (
+            <div className="game-grid">
+              {section.games.map((game) => {
+                const isFavorite = favorites.includes(game.name)
+                return (
+                  <article className="home-card-wrap" key={game.name}>
+                    <button className="game-card" onClick={() => onOpenGame(game)}>
+                      <div className="game-art">
+                        <GameCover game={game} />
+                        <div className="game-art-gradient" />
+                        <span className="game-category">{game.category}</span>
+                      </div>
+                      <div className="game-details">
+                        <div className="home-card-text"><h3>{game.name}</h3><p>{game.provider}</p></div>
+                        <ArrowRight size={16} className="game-arrow" />
+                      </div>
+                    </button>
+                    <button type="button" className={'home-favorite' + (isFavorite ? ' active' : '')}
+                      aria-label={(isFavorite ? 'Remove from favorites: ' : 'Add to favorites: ') + game.name}
+                      aria-pressed={isFavorite} onClick={() => onToggleFavorite(game.name)}>
+                      <Heart size={17} fill={isFavorite ? 'currentColor' : 'none'} />
+                    </button>
+                  </article>
+                )
+              })}
+            </div>
+          ) : <p className="home-search-empty" role="status">
+            {filter === 'Favorites' && !search ? 'Your favorites will appear here.' : 'No games found.'}
+          </p>}
+        </section>
+      ))}
+    </div>
+  )
+}
+
+
 function App() {
   const [activePage, setActivePage] = useState('Home')
   const [activeGame, setActiveGame] = useState<Game | null>(null)
@@ -2366,74 +2459,7 @@ function App() {
               showNotice={showNotice}
             />
           ) : (
-            <>
-              <section className="hero">
-                <img className="hero-image" src="/hero.png" alt="" />
-                <div className="hero-content">
-                  <h1>HABE <span>CASINO</span></h1>
-                  <p>Your next level of entertainment</p>
-                  <button
-                    className="play-button"
-                    onClick={() => selectPage('Games')}
-                  >
-                    Explore Games
-                    <ArrowRight size={17} />
-                  </button>
-                </div>
-              </section>
-
-              <section className="home-vip-card">
-                <div className="home-vip-icon"><Crown size={25} /></div>
-                <div className="home-vip-info">
-                  <h2>Your Level: Bronze</h2>
-                  <p>Unlock exclusive VIP rewards and benefits</p>
-                  <div className="home-vip-progress"><span /></div>
-                  <small>Progress to the next level</small>
-                </div>
-                <button
-                  className="home-vip-button"
-                  onClick={() => selectPage('VIP Club')}
-                >
-                  Explore VIP
-                  <ArrowRight size={16} />
-                </button>
-              </section>
-
-              <section className="games-section">
-                <div className="section-heading">
-                  <div>
-                    <h2>Popular Games</h2>
-                  </div>
-                  <button
-                    className="view-all"
-                    onClick={() => selectPage('Games')}
-                  >
-                    View All
-                    <ArrowRight size={17} />
-                  </button>
-                </div>
-
-                <div className="game-grid">
-                  {games.map((game) => (
-                    <button
-                      className="game-card"
-                      key={game.name}
-                      onClick={() => openGame(game)}
-                    >
-                      <div className="game-art">
-                        <GameCover game={game} />
-                        <div className="game-art-gradient" />
-                        <span className="game-category">{game.category}</span>
-                      </div>
-                      <div className="game-details">
-                        <h3>{game.name}</h3>
-                        <ArrowRight size={16} className="game-arrow" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </>
+            <HomePage onGames={() => selectPage('Games')} onOpenGame={openGame} favorites={favorites} onToggleFavorite={toggleFavorite} />
           )}
         </main>
 
