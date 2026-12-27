@@ -3956,7 +3956,7 @@ img {
 }
 
 /* Home page */
-.home-page { display: flex; flex-direction: column; gap: 20px; }
+.home-page { display: flex; flex-direction: column; gap: 16px; }
 .home-page .hero { height: clamp(185px, 19vw, 225px); min-height: 0; }
 .home-page .hero-content { padding: 20px 30px; }
 .home-page .hero-content p { margin: 8px 0 15px; }
@@ -3985,7 +3985,7 @@ img {
 }
 .home-search input::placeholder { color: #a4a6af; }
 .home-page .games-section { margin-top: 0; }
-.home-page .section-heading { align-items: center; margin-bottom: 13px; }
+.home-page .section-heading { align-items: center; margin-bottom: 16px; }
 .home-page .section-heading h2 { font-size: 25px; }
 .home-page .game-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .home-page .game-art { height: auto; aspect-ratio: 1.65; }
@@ -4022,7 +4022,7 @@ img {
 
 
 /* Home catalog sections */
-.home-page .home-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
+.home-page .home-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .home-filters button { min-height: 36px; padding: 0 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: #b3b5bf; font-size: 12px; font-weight: 600; }
 .home-filters button.active { color: var(--gold); border-color: #80622f; background: #29231a; }
 .home-page .game-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
