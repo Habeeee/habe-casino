@@ -2572,8 +2572,7 @@ img {
 
 .withdraw-page {
   width: 100%;
-  max-width: 950px;
-  margin: 0 auto;
+  max-width: none; margin: 0;
   padding-bottom: 40px;
   animation: vipFadeIn .3s ease;
 }
@@ -3661,3 +3660,4 @@ img {
     height: 28px;
   }
 }
+.main > .withdraw-page, .main > .vip-page, .main > .referral-page, .main > .games-page, .main > .bonuses-page { width: 100%; max-width: none; margin: 0; min-width: 0; }

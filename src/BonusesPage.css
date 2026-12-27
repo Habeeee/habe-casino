@@ -1,0 +1,71 @@
+.bonuses-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 0 45px;
+  color: #f5f5f5;
+}
+.bonuses-page > header h1 {
+  margin: 6px 0;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -.8px;
+}
+.bonuses-page > header p, .bonus-demo-note, .bonus-message {
+  color: var(--muted);
+  font-size: 12px;
+}
+.bonus-promo {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel);
+}
+.bonus-promo label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+.bonus-promo > div { display: flex; gap: 10px; flex-wrap: wrap; }
+.bonus-promo input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 11px 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: #f5f5f5;
+  font: inherit;
+  font-size: 12px;
+}
+.bonus-promo input:focus { outline: 1px solid var(--gold); }
+.bonuses-page button {
+  padding: 11px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #ffcf62, #e8b94f);
+  color: #17120a;
+  font-size: 12px;
+  font-weight: 700;
+  transition: border-color .2s, color .2s;
+}
+.bonuses-page button:hover { border-color: var(--gold-light); color: #17120a; filter: brightness(1.08); }
+.bonus-section-title { font-size: 20px; font-weight: 700; margin: 26px 0 12px; }
+.bonus-card {
+  width: min(100%, 360px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel);
+}
+.bonus-card .game-art { height: 185px; }
+.bonus-card .game-art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.bonus-card-content { padding: 15px; }
+.bonus-card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+.bonus-status { color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: 1.4px; }
+.bonus-details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 12px 0 16px; }
+.bonus-details dt { color: var(--muted); font-size: 11px; }
+.bonus-details dd { margin: 4px 0 0; font-size: 16px; font-weight: 700; }
+.bonus-card button { width: 100%; }
+.bonus-message, .bonus-demo-note { margin-top: 12px; }
+@media (max-width: 650px) {
+  .bonuses-page { padding: 0 0 35px; }
+  .bonus-card { width: 100%; }
+}

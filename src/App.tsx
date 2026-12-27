@@ -34,6 +34,7 @@ import {
 } from 'lucide-react'
 
 import './App.css'
+import BonusesPage from './BonusesPage'
 
 type Currency = 'BTC' | 'ETH' | 'SOL' | 'USDT' | 'XRP'
 
@@ -253,9 +254,7 @@ function GamesPage({
       <style>{`
         .games-page {
           width: 100%;
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 24px 0 45px;
+          max-width: none; margin: 0; padding: 0 0 40px;
         }
 
         .games-page-heading {
@@ -790,7 +789,6 @@ function GamesPage({
 
       <div className="games-page-heading">
         <div>
-          <span className="section-subtitle">DISCOVER YOUR NEXT FAVORITE</span>
           <h1>All Games</h1>
           <p>Explore our collection of exciting slot games.</p>
         </div>
@@ -1396,7 +1394,6 @@ function VipClub() {
     <div className="vip-page">
       <div className="vip-heading">
         <div>
-          <span className="section-subtitle">EXCLUSIVE EXPERIENCE</span>
           <h1>VIP Club</h1>
           <p>More rewards. More privileges. More excitement.</p>
         </div>
@@ -1434,7 +1431,6 @@ function VipClub() {
       <section className="vip-levels-section">
         <div className="section-heading">
           <div>
-            <span className="section-subtitle">YOUR JOURNEY</span>
             <h2>VIP Levels</h2>
           </div>
         </div>
@@ -1471,7 +1467,6 @@ function VipClub() {
       <section className="vip-benefits-section">
         <div className="section-heading">
           <div>
-            <span className="section-subtitle">SPECIAL PRIVILEGES</span>
             <h2>VIP Benefits</h2>
           </div>
         </div>
@@ -1538,7 +1533,6 @@ function ReferralPage({
     <div className="referral-page">
       <div className="referral-heading">
         <div>
-          <span className="section-subtitle">HABE CASINO REWARDS</span>
           <h1>Referral Program</h1>
           <p>Invite friends and earn 1% from their deposits.</p>
         </div>
@@ -1578,7 +1572,6 @@ function ReferralPage({
       <section className="referral-wallet-card">
         <div className="referral-section-heading">
           <div>
-            <span className="section-subtitle">YOUR EARNINGS</span>
             <h2>Referral Balance</h2>
           </div>
           <div className="referral-wallet-icon"><Wallet size={22} /></div>
@@ -1628,7 +1621,6 @@ function ReferralPage({
       <section className="referral-link-card">
         <div className="referral-section-heading">
           <div>
-            <span className="section-subtitle">INVITE YOUR FRIENDS</span>
             <h2>Your Referral Link</h2>
           </div>
         </div>
@@ -1649,7 +1641,6 @@ function ReferralPage({
       <section className="referral-rules-card">
         <div className="referral-section-heading">
           <div>
-            <span className="section-subtitle">HOW IT WORKS</span>
             <h2>Referral Rewards</h2>
           </div>
         </div>
@@ -1740,7 +1731,6 @@ function WithdrawalPage({
     <div className="withdraw-page">
       <div className="withdraw-heading">
         <div>
-          <span className="section-subtitle">HABE CASINO WALLET</span>
           <h1>Withdraw Funds</h1>
           <p>Withdraw your available cryptocurrency balance.</p>
         </div>
@@ -1762,7 +1752,6 @@ function WithdrawalPage({
       <section className="withdraw-card">
         <div className="withdraw-section-heading">
           <div>
-            <span className="section-subtitle">SELECT ASSET</span>
             <h2>Choose Currency</h2>
           </div>
           <Wallet size={23} />
@@ -2015,6 +2004,7 @@ function App() {
     setWalletOpen(false)
 
     if (
+      page === 'Bonuses' ||
       page === 'Home' ||
       page === 'Games' ||
       page === 'VIP Club' ||
@@ -2080,6 +2070,7 @@ function App() {
     </>
   )
 
+  const isBonusesPage = activePage === 'Bonuses'
   const isVipPage = activePage === 'VIP Club'
   const isReferralPage = activePage === 'Referral'
   const isWithdrawPage = activePage === 'Withdraw'
@@ -2240,9 +2231,6 @@ function App() {
 
                 <div className="game-detail-title">
                   <div>
-                    <span className="section-subtitle">
-                      {activeGame.provider.toUpperCase()}
-                    </span>
                     <h1>{activeGame.name}</h1>
                     <p>Free Demo · Virtual Credits</p>
                   </div>
@@ -2291,6 +2279,8 @@ function App() {
                 </div>
               )}
             </div>
+          ) : isBonusesPage ? (
+            <BonusesPage />
           ) : isGamesPage ? (
             <GamesPage
               onOpenGame={openGame}
@@ -2317,7 +2307,6 @@ function App() {
               <section className="hero">
                 <img className="hero-image" src="/hero.png" alt="" />
                 <div className="hero-content">
-                  <span className="hero-label">WELCOME TO</span>
                   <h1>HABE <span>CASINO</span></h1>
                   <p>Your next level of entertainment</p>
                   <button
@@ -2333,7 +2322,6 @@ function App() {
               <section className="home-vip-card">
                 <div className="home-vip-icon"><Crown size={25} /></div>
                 <div className="home-vip-info">
-                  <span className="section-subtitle">HABE VIP CLUB</span>
                   <h2>Your Level: Bronze</h2>
                   <p>Unlock exclusive VIP rewards and benefits</p>
                   <div className="home-vip-progress"><span /></div>
@@ -2351,7 +2339,6 @@ function App() {
               <section className="games-section">
                 <div className="section-heading">
                   <div>
-                    <span className="section-subtitle">DISCOVER</span>
                     <h2>Popular Games</h2>
                   </div>
                   <button
