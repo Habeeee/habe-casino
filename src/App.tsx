@@ -1766,6 +1766,21 @@ function App() {
   const [notice, setNotice] = useState('')
   const gameFrameRef = useRef<HTMLDivElement>(null)
   const [isGameFullscreen, setIsGameFullscreen] = useState(false)
+  const [isGameExpanded, setIsGameExpanded] = useState(false)
+
+  useEffect(() => {
+    if (!isGameExpanded) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsGameExpanded(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [isGameExpanded])
 
   useEffect(() => {
     const syncFullscreen = () => setIsGameFullscreen(Boolean(gameFrameRef.current && document.fullscreenElement === gameFrameRef.current))
@@ -1862,6 +1877,10 @@ function App() {
   }, [])
 
   const openFullscreen = async () => {
+    if (isGameExpanded) {
+      setIsGameExpanded(false)
+      return
+    }
     try {
       if (document.fullscreenElement === gameFrameRef.current && document.fullscreenElement) {
         await document.exitFullscreen()
@@ -1870,7 +1889,7 @@ function App() {
       if (!gameFrameRef.current?.requestFullscreen) throw new Error('Fullscreen unavailable')
       await gameFrameRef.current.requestFullscreen()
     } catch {
-      showNotice('Fullscreen is unavailable')
+      setIsGameExpanded(true)
     }
   }
 
@@ -2112,34 +2131,33 @@ function App() {
                 </button>
 
                 <div className="game-detail-title">
-                  <div>
+                  <div className="game-detail-heading">
                     <h1>{activeGame.name}</h1>
-                    <p>Free play · Virtual Credits</p>
+                    <div className="game-detail-meta">
+                      <span className="game-detail-provider">{activeGame.provider}</span>
+                      <span className={`game-availability ${activeGame.playable ? 'available' : ''}`}>
+                        <span />{activeGame.playable ? 'Free play' : 'Coming soon'}
+                      </span>
+                    </div>
                   </div>
-                  <div className="game-detail-actions">
-                    <span className="game-detail-provider">{activeGame.provider}</span>
-                    <button type="button" className={`game-detail-favorite ${favorites.includes(activeGame.name) ? 'selected' : ''}`}
-                      aria-label="Toggle favorite" aria-pressed={favorites.includes(activeGame.name)}
-                      onClick={() => toggleFavorite(activeGame.name)}>
-                      <Heart size={18} fill={favorites.includes(activeGame.name) ? 'currentColor' : 'none'} />
-                    </button>
-                  </div>
-                </div>
-                <div className={`game-availability ${activeGame.playable ? 'available' : ''}`}>
-                  <span />{activeGame.playable ? 'Free play' : 'Coming soon'}
+                  <button type="button" className={`game-detail-favorite ${favorites.includes(activeGame.name) ? 'selected' : ''}`}
+                    aria-label="Toggle favorite" aria-pressed={favorites.includes(activeGame.name)}
+                    onClick={() => toggleFavorite(activeGame.name)}>
+                    <Heart size={18} fill={favorites.includes(activeGame.name) ? 'currentColor' : 'none'} />
+                  </button>
                 </div>
               </div>
 
               {activeGame.playable ? (
                 <>
-                  <div className="game-detail-frame" ref={gameFrameRef}>
+                  <div className={`game-detail-frame ${isGameExpanded ? 'expanded' : ''}`} ref={gameFrameRef}>
                     <div className="game-frame-header">
                       <span>{activeGame.name}</span>
                       <button type="button" onClick={openFullscreen}
-                        aria-label={isGameFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-                        title={isGameFullscreen ? 'Exit fullscreen' : 'Fullscreen'}>
-                        {isGameFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-                        <span>{isGameFullscreen ? 'Exit fullscreen' : 'Fullscreen'}</span>
+                        aria-label={isGameFullscreen || isGameExpanded ? 'Exit fullscreen' : 'Enter fullscreen'}
+                        title={isGameFullscreen || isGameExpanded ? 'Exit fullscreen' : 'Fullscreen'}>
+                        {isGameFullscreen || isGameExpanded ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+                        <span>{isGameFullscreen || isGameExpanded ? 'Exit fullscreen' : 'Fullscreen'}</span>
                       </button>
                     </div>
                     <iframe
