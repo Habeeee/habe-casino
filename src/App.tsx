@@ -266,7 +266,7 @@ function GamesPage({
         }
 
         .games-page-heading h1 {
-          margin: 7px 0 8px;
+          margin: 5px 0 7px;
           color: #f5f5f5;
           font-size: clamp(27px, 4vw, 35px);
           font-weight: 800;
@@ -714,10 +714,8 @@ function GamesPage({
         }
 
         @media (max-width: 650px) {
-          .games-page,
-          .game-detail-page {
-            padding-top: 17px;
-          }
+          .games-page { padding-top: 0; }
+          .game-detail-page { padding-top: 17px; }
 
           .games-page-heading {
             margin-bottom: 21px;
