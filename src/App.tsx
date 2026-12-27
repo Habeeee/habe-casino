@@ -37,6 +37,7 @@ import {
 } from 'lucide-react'
 
 import './App.css'
+import './WalletPage.css'
 import BonusesPage from './BonusesPage'
 
 type Currency = 'BTC' | 'ETH' | 'SOL' | 'USDT' | 'XRP'
@@ -82,7 +83,7 @@ const navigation = [
   { name: 'Bonuses', icon: Gift },
   { name: 'VIP Club', icon: Crown },
   { name: 'Referral', icon: Users },
-  { name: 'Withdraw', icon: ArrowUpRight },
+  { name: 'Wallet', icon: Wallet },
 ]
 
 const vipLevels = [
@@ -158,6 +159,20 @@ const depositAddresses: Record<Currency, Record<string, string>> = {
   XRP: {
     'XRP Ledger': 'rDEMO1234567890HABE123456789',
   },
+}
+
+function GameCover({ game }: { game: Game }) {
+  const [state, setState] = useState<'loading' | 'loaded' | 'error'>('loading')
+  return (
+    <span className={`game-cover-image ${state}`}>
+      {state !== 'error' ? (
+        <img src={game.image} alt={game.name} loading="lazy"
+          onLoad={() => setState('loaded')} onError={() => setState('error')} />
+      ) : (
+        <span className="game-cover-fallback"><Gamepad2 size={25} />{game.name}</span>
+      )}
+    </span>
+  )
 }
 
 function CryptoIcon({
@@ -734,7 +749,7 @@ function GamesPage({
                 onClick={() => onOpenGame(game)}
               >
                 <div className="games-catalog-art">
-                  <img src={game.image} alt={game.name} loading="lazy" />
+                  <GameCover game={game} />
                   <div className="games-catalog-gradient" />
 
                   {game.popular && (
@@ -799,10 +814,12 @@ function DepositModal({
   initialCurrency,
   onClose,
   showNotice,
+  inline = false,
 }: {
   initialCurrency: Currency
-  onClose: () => void
+  onClose?: () => void
   showNotice: (message: string) => void
+  inline?: boolean
 }) {
   const [currency, setCurrency] = useState<Currency>(initialCurrency)
   const [network, setNetwork] = useState(networks[initialCurrency][0])
@@ -835,9 +852,10 @@ function DepositModal({
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(address)}`
 
   useEffect(() => {
+    if (inline) return
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose()
+        onClose?.()
       }
     }
 
@@ -848,10 +866,10 @@ function DepositModal({
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = ''
     }
-  }, [onClose])
+  }, [onClose, inline])
 
   return (
-    <div className="deposit-overlay" onClick={onClose}>
+    <div className={inline ? 'deposit-inline' : 'deposit-overlay'} onClick={inline ? undefined : onClose}>
       <style>{`
         .deposit-overlay {
           position: fixed;
@@ -1147,17 +1165,17 @@ function DepositModal({
             </div>
           </div>
 
-          <button
+          {!inline && <button
             type="button"
             className="deposit-close"
             onClick={onClose}
             aria-label="Close deposit window"
           >
             <X size={19} />
-          </button>
+          </button>}
         </div>
 
-        <div className="deposit-field">
+        <div className="deposit-field deposit-currency-field">
           <label>
             <Wallet size={16} />
             Select Cryptocurrency
@@ -1180,7 +1198,7 @@ function DepositModal({
           </div>
         </div>
 
-        <div className="deposit-field">
+        <div className="deposit-field deposit-network-field">
           <label htmlFor="deposit-network">
             <Network size={16} />
             Select Network
@@ -1200,7 +1218,7 @@ function DepositModal({
           </select>
         </div>
 
-        <div className="deposit-field">
+        <div className="deposit-field deposit-address-field">
           <label>
             <Wallet size={16} />
             Deposit Address
@@ -1220,7 +1238,7 @@ function DepositModal({
           </div>
         </div>
 
-        <div className="deposit-field">
+        <div className="deposit-field deposit-qr-field">
           <label>
             <QrCode size={16} />
             QR Code
@@ -1548,19 +1566,125 @@ function ReferralPage({
    WITHDRAWAL PAGE
 ========================= */
 
-function WithdrawalPage({
-  balances,
-  prices,
-  pricesLoading,
-  showNotice,
+type WalletTab = 'Deposit' | 'Withdraw' | 'History'
+
+function WalletPage({
+  currency, onCurrencyChange, balances, prices, pricesLoading, showNotice,
 }: {
+  currency: Currency
+  onCurrencyChange: (currency: Currency) => void
   balances: Record<Currency, number>
   prices: Record<Currency, number>
   pricesLoading: boolean
   showNotice: (message: string) => void
 }) {
-  const [currency, setCurrency] = useState<Currency>('USDT')
-  const [network, setNetwork] = useState('TRC20 (Tron)')
+  const [currencyMenuOpen, setCurrencyMenuOpen] = useState(false)
+  const currencyMenuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!currencyMenuOpen) return
+    const closeOutside = (event: PointerEvent) => {
+      if (!currencyMenuRef.current?.contains(event.target as Node)) setCurrencyMenuOpen(false)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setCurrencyMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [currencyMenuOpen])
+  const [tab, setTab] = useState<WalletTab>('Deposit')
+  const [filter, setFilter] = useState('All')
+  const value = balances[currency] * prices[currency]
+  const balanceLabel = pricesLoading ? 'Loading...' : formatUsd(value > 0 ? value : 0)
+
+  return (
+    <section className="wallet-page">
+      <header className="wallet-page-heading">
+        <h1>Wallet</h1>
+        <p>Manage your balance and transactions.</p>
+      </header>
+      <div className="wallet-overview">
+        <div>
+          <span className="wallet-overview-label">Available balance</span>
+          <strong>{balanceLabel}</strong>
+        </div>
+        <div className="wallet-page-currency" ref={currencyMenuRef}>
+          <span className="wallet-currency-label">Wallet currency</span>
+          <button type="button" className="balance-pill" aria-expanded={currencyMenuOpen}
+            onClick={() => setCurrencyMenuOpen(!currencyMenuOpen)}>
+            <CryptoIcon currency={currency} size={21} />
+            <strong>{currency}</strong>
+            <ChevronDown size={15} className="balance-arrow" />
+          </button>
+          {currencyMenuOpen && (
+            <div className="wallet-dropdown wallet-page-currency-menu">
+              {currencyOptions.map((item) => (
+                <button type="button" key={item.code}
+                  className={`wallet-option ${currency === item.code ? 'active' : ''}`}
+                  aria-pressed={currency === item.code}
+                  onClick={() => { onCurrencyChange(item.code); setCurrencyMenuOpen(false) }}>
+                  <CryptoIcon currency={item.code} size={25} />
+                  <span className="wallet-option-info"><strong>{item.code}</strong><small>{item.name}</small></span>
+                  {currency === item.code && <Check size={16} />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="wallet-tabs" role="group" aria-label="Wallet sections">
+        {(['Deposit', 'Withdraw', 'History'] as WalletTab[]).map((item) => (
+          <button type="button" key={item} className={tab === item ? 'active' : ''}
+            aria-pressed={tab === item} onClick={() => setTab(item)}>{item}</button>
+        ))}
+      </div>
+      {tab === 'Deposit' ? (
+        <div className="wallet-deposit-content">
+          <DepositModal key={currency} initialCurrency={currency} inline showNotice={showNotice} />
+        </div>
+      ) : tab === 'Withdraw' ? (
+        <div className="wallet-withdraw-content">
+          <WithdrawalPage key={currency} initialCurrency={currency} balances={balances}
+            prices={prices} pricesLoading={pricesLoading} showNotice={showNotice} />
+        </div>
+      ) : (
+        <div className="wallet-panel">
+          <h2>Transaction history</h2>
+          <div className="wallet-filters" role="group" aria-label="Filter transactions">
+            {['All', 'Deposits', 'Withdrawals', 'Bonuses'].map((item) => (
+              <button type="button" key={item} className={filter === item ? 'active' : ''}
+                aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>
+            ))}
+          </div>
+          <div className="wallet-empty">
+            <Clock size={24} />
+            <strong>No transactions yet</strong>
+            <span>Transactions will appear here when the history service is connected.</span>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function WithdrawalPage({
+  initialCurrency = 'USDT',
+  balances,
+  prices,
+  pricesLoading,
+  showNotice,
+}: {
+  initialCurrency?: Currency
+  balances: Record<Currency, number>
+  prices: Record<Currency, number>
+  pricesLoading: boolean
+  showNotice: (message: string) => void
+}) {
+  const [currency, setCurrency] = useState<Currency>(initialCurrency)
+  const [network, setNetwork] = useState(networks[initialCurrency][0])
   const [address, setAddress] = useState('')
   const [amount, setAmount] = useState('')
 
@@ -1761,7 +1885,24 @@ function WithdrawalPage({
 function App() {
   const [activePage, setActivePage] = useState('Home')
   const [activeGame, setActiveGame] = useState<Game | null>(null)
-  const [favorites, setFavorites] = useState<string[]>([])
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem('habe-favorites') || '[]')
+      return Array.isArray(stored) ? stored.filter((name): name is string =>
+        typeof name === 'string' && games.some((game) => game.name === name)) : []
+    } catch {
+      return []
+    }
+  })
+  const [gameFrameLoading, setGameFrameLoading] = useState(true)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('habe-favorites', JSON.stringify(favorites))
+    } catch {
+      // Favorites remain available for this session.
+    }
+  }, [favorites])
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const gameFrameRef = useRef<HTMLDivElement>(null)
@@ -1899,10 +2040,10 @@ function App() {
   }
 
   const selectPage = (page: string) => {
+    setWalletOpen(false)
     setActivePage(page)
     setActiveGame(null)
     setMobileMenuOpen(false)
-    setWalletOpen(false)
 
     if (
       page === 'Bonuses' ||
@@ -1910,7 +2051,7 @@ function App() {
       page === 'Games' ||
       page === 'VIP Club' ||
       page === 'Referral' ||
-      page === 'Withdraw'
+      page === 'Wallet'
     ) {
       setNotice('')
     } else {
@@ -1919,6 +2060,7 @@ function App() {
   }
 
   const openGame = (game: Game) => {
+    setGameFrameLoading(true)
     setActiveGame(game)
     setActivePage('Games')
     setNotice('')
@@ -1974,7 +2116,7 @@ function App() {
   const isBonusesPage = activePage === 'Bonuses'
   const isVipPage = activePage === 'VIP Club'
   const isReferralPage = activePage === 'Referral'
-  const isWithdrawPage = activePage === 'Withdraw'
+  const isWalletPage = activePage === 'Wallet'
   const isGamesPage = activePage === 'Games'
 
   return (
@@ -2160,14 +2302,20 @@ function App() {
                         <span>{isGameFullscreen || isGameExpanded ? 'Exit fullscreen' : 'Fullscreen'}</span>
                       </button>
                     </div>
-                    <iframe
+                    <div className="game-frame-content">
+                      {gameFrameLoading && <div className="game-frame-loading" role="status">
+                        <span className="loading-spinner" /> Loading game window
+                      </div>}
+                      <iframe
+                        onLoad={() => setGameFrameLoading(false)}
                       src="https://www.demoslot.com/embed/gates-of-olympus/?key=dsk_vhr4c57h7tmzk2g3qfffx3oz&lang=en&autoplay=1"
                       title="Gates of Olympus"
                       allow="fullscreen; autoplay"
                       allowFullScreen
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
-                    />
+                      />
+                    </div>
                   </div>
 
                   <p className="slot-credit">
@@ -2205,13 +2353,10 @@ function App() {
               favorites={favorites}
               onToggleFavorite={toggleFavorite}
             />
-          ) : isWithdrawPage ? (
-            <WithdrawalPage
-              balances={mainBalances}
-              prices={prices}
-              pricesLoading={pricesLoading}
-              showNotice={showNotice}
-            />
+          ) : isWalletPage ? (
+            <WalletPage currency={selectedCurrency} onCurrencyChange={setSelectedCurrency}
+              balances={mainBalances} prices={prices} pricesLoading={pricesLoading}
+              showNotice={showNotice} />
           ) : isVipPage ? (
             <VipClub />
           ) : isReferralPage ? (
@@ -2276,7 +2421,7 @@ function App() {
                       onClick={() => openGame(game)}
                     >
                       <div className="game-art">
-                        <img src={game.image} alt={game.name} loading="lazy" />
+                        <GameCover game={game} />
                         <div className="game-art-gradient" />
                         <span className="game-category">{game.category}</span>
                       </div>
@@ -2299,7 +2444,7 @@ function App() {
             { name: 'Bonuses', icon: Gift },
             { name: 'Referral', icon: Users },
             { name: 'VIP Club', icon: Crown },
-            { name: 'Withdraw', icon: ArrowUpRight },
+            { name: 'Wallet', icon: Wallet },
           ].map(({ name, icon: Icon }) => (
             <button
               key={name}
@@ -2312,9 +2457,7 @@ function App() {
                   ? 'VIP'
                   : name === 'Referral'
                     ? 'Refer'
-                    : name === 'Withdraw'
-                      ? 'Withdraw'
-                      : name}
+                    : name}
               </span>
             </button>
           ))}
